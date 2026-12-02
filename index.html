@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plaksha Sharma — plaksha.cv</title>
+  <meta name="description" content="Plaksha Sharma (plaksha.cv) — CS (AI/ML) Engineer, Full-Stack & Web3 Builder, Product & Leadership Portfolio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Light Ambient Butterflies & Skill-Banknote Confetti Canvas -->
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== TACTILE STAMP ENTRY RITUAL (KONICA + PRANAV) ==================== -->
+  <div id="entryOverlay" class="entry-overlay">
+    <div class="entry-top-meta">
+      <span>plaksha.cv</span>
+      <span id="entryClock">Jammu · 00:00</span>
+    </div>
+
+    <button id="entrySwatchBtn" class="entry-swatch" type="button" aria-label="Stamp to enter plaksha.cv">
+      <div class="swatch-eyes" aria-hidden="true">
+        <span class="eye-socket"><span class="eye-pupil"></span></span>
+        <span class="eye-socket"><span class="eye-pupil"></span></span>
+      </div>
+      <div class="swatch-title">Enter</div>
+      <div class="swatch-stamp-box" id="stampTargetBox">
+        <span id="stampPrint" class="stamp-print hidden">&#10047;</span>
+        <span id="stampHint" class="stamp-hint">Stamp here</span>
+      </div>
+      <div class="swatch-sub">Tap to stamp &amp; unleash skills</div>
+    </button>
+
+    <div class="entry-wooden-stamp" aria-hidden="true">
+      <span class="stamp-flower">&#10047;</span>
+      <span class="stamp-caption">plaksha.cv</span>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING TRANSLUCENT NAVIGATION (SMRITI + PRANAV + KONICA) ==================== -->
+  <nav id="floatingNav" class="floating-nav hidden" aria-label="Primary navigation">
+    <div class="nav-left">
+      <button id="navReplayStamp" class="nav-brand" type="button" title="Replay Stamp Ritual">
+        <span class="nav-dot"></span>
+        <span>Plaksha, Engineer &amp; Builder</span>
+      </button>
+    </div>
+
+    <div class="nav-center-group">
+      <a class="nav-monogram" href="#heroSection" aria-label="Top">PS</a>
+      <div class="nav-pill-bar">
+        <a class="nav-link active" href="#workSection" data-nav="work">Work</a>
+        <a class="nav-link" href="#journalSection" data-nav="journal">Journal</a>
+        <a class="nav-link" href="#skillsSection" data-nav="skills">Skills</a>
+        <a class="nav-link" href="#contactFooter" data-nav="contact">Contact</a>
+      </div>
+      <!-- Dynamic Tracking-Eye Island (Pranav style) -->
+      <div class="nav-eye-island" title="Scroll & cursor tracker">
+        <div class="island-eyes" aria-hidden="true">
+          <span class="eye-socket sm"><span class="eye-pupil"></span></span>
+          <span class="eye-socket sm"><span class="eye-pupil"></span></span>
+        </div>
+        <span id="navHintText" class="island-hint">Hero</span>
+        <svg class="scroll-ring" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" class="ring-bg" />
+          <circle id="scrollRingFill" cx="12" cy="12" r="9" class="ring-fg" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button id="navTossBillsBtn" class="nav-action-pill" type="button">&#128184; Toss Skills</button>
+      <span id="navClock" class="nav-clock">Jammu · 00:00</span>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN PORTFOLIO CANVAS ==================== -->
+  <main id="mainCanvas" class="main-canvas">
+
+    <!-- 1. HERO DRAFTING-GRID DESK (SMRITI CHAOS/CLEAN + KONICA SERIF + PRANAV FIGMA BOX) -->
+    <section id="heroSection" class="hero-section">
+      <div class="hero-watermark" aria-hidden="true">
+        THE WORLD NEEDS BUILDERS WHO BRIDGE CODE, WEB3 &amp; HUMAN STORIES
+      </div>
+
+      <!-- Interactive Desk Objects & Friendly Letter Badges -->
+      <div id="deskArena" class="desk-arena"></div>
+
+      <div class="hero-center">
+        <div class="hero-badge-row">
+          <span class="domain-tag">plaksha.cv</span>
+          <span class="coord-tag" id="heroCoords">x 0 y 0 · Studio online</span>
+        </div>
+
+        <h1 class="hero-headline">
+          I engineer
+          <span class="figma-box">
+            <span class="pixel-sprite" aria-hidden="true">🦋</span>
+            <span class="figma-dim">360 × 52</span>
+            systems &amp; Web3
+          </span>
+          that feel
+          <span class="ink-bleed-word">effortless.</span>
+        </h1>
+
+        <p class="hero-sub">
+          <strong>Plaksha Sharma</strong> · CS (AI/ML) · Founder @ NAT · IEEE Xplore Author · SheFi Scholar (S13)
+        </p>
+
+        <div class="hero-ctas">
+          <a class="btn-primary-pill" href="#workSection">
+            <span>View 04 case files</span>
+            <span aria-hidden="true">&#8595;</span>
+          </a>
+          <a class="btn-soft-pill" href="#journalSection">Open my journal &#8594;</a>
+        </div>
+      </div>
+
+      <!-- Chaos Mode / Clean Mode Switcher (Smriti style) -->
+      <div class="desk-mode-toggle" role="group" aria-label="Hero layout mode">
+        <button id="btnChaosMode" class="mode-btn active" type="button">&#129513; Chaos mode</button>
+        <button id="btnCleanMode" class="mode-btn" type="button">&#129529; Clean mode</button>
+      </div>
+    </section>
+
+    <!-- TORN-PAPER EDGE TRANSITION -->
+    <div class="torn-divider torn-to-white" aria-hidden="true"></div>
+
+    <!-- 2. CASE STUDIES & SELECTED WORK (PRANAV METRICS + SMRITI 2x2 PASTEL MOCKUP CARDS) -->
+    <section id="workSection" class="work-section">
+      <div class="section-container">
+        <div class="section-head">
+          <span class="section-eyebrow">SELECTED WORK · CASE FILES</span>
+          <h2 class="section-title">Four builds that ship <span class="serif-italic">real outcomes.</span></h2>
+        </div>
+
+        <div id="caseGrid" class="case-grid"></div>
+
+        <!-- Compact Archive Strip (MERN Internship, IEEE Leadership, IEEE Paper, Bits of Tomorrow) -->
+        <div class="archive-head">
+          <span class="section-eyebrow">MORE PROOF · +4 INITIATIVES &amp; RESEARCH</span>
+        </div>
+        <div id="archiveGrid" class="archive-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 2-PAGE JOURNAL & PATH (SMRITI NOTEBOOK + PRANAV TIMELINE) -->
+    <section id="journalSection" class="journal-section">
+      <div class="section-container">
+        <div class="section-head center">
+          <span class="section-eyebrow">ABOUT &amp; THE PATH</span>
+          <h2 class="section-title">Open Plaksha's <span class="hand-script">Journal</span></h2>
+        </div>
+
+        <!-- Closed Journal Cover (Click to Unseal & Open 2-Page Dotted Spread!) -->
+        <div id="journalClosed" class="journal-closed-wrap">
+          <button id="openJournalBtn" class="journal-cover" type="button">
+            <div class="journal-spine"></div>
+            <div class="journal-cover-face">
+              <div class="journal-wax-seal">&#10047;</div>
+              <div class="journal-cover-title">Plaksha's<br />Journal</div>
+              <div class="journal-cover-meta">Timeline · Certs · Notes · 2022–2026</div>
+              <span class="journal-tap-pill">Tap to open spread &#8594;</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Open 2-Page Dotted Grid Notebook Spread -->
+        <div id="journalOpen" class="journal-spread hidden">
+          <button id="closeJournalBtn" class="journal-close-pill" type="button">&times; Close Journal</button>
+
+          <div class="spread-grid">
+            <!-- Left Dotted Page: Career Path + Taped Sticky Note -->
+            <div class="notebook-page page-left">
+              <div class="page-label">01 · THE PATH</div>
+              <h3 class="page-heading">Experience &amp; Education</h3>
+              <div id="pathTimeline" class="path-list"></div>
+
+              <div class="sticky-note">
+                <div class="sticky-tape"></div>
+                <strong>Today</strong>
+                <p>Researching blockchain multitenancy, learning Spanish &amp; scaling NAT.</p>
+              </div>
+            </div>
+
+            <!-- Right Dotted Page: Interactive Folders (Certs, IEEE Paper, Skills) -->
+            <div class="notebook-page page-right">
+              <div class="page-label">02 · CREDENTIALS &amp; DESK</div>
+              <h3 class="page-heading">Certs &amp; Achievements</h3>
+              <div id="certCardsList" class="cert-cards-list"></div>
+
+              <div class="page-quote">
+                "Always tinkering with C++, SQL, Web3 &amp; design—not just using tools, exploring what more they can do."
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COMPLETE SKILLS MATRIX (GRID PAPER CONTAINER) -->
+    <section id="skillsSection" class="skills-section">
+      <div class="section-container">
+        <div class="skills-paper-box">
+          <div class="skills-box-head">
+            <div>
+              <span class="section-eyebrow">COMPLETE TOOLKIT</span>
+              <h2 class="section-title" style="margin-bottom:4px;">Every skill, ready to <span class="serif-italic">deploy.</span></h2>
+              <p class="skills-hint">Click any skill pill to toss its banknote across the canvas.</p>
+            </div>
+            <button id="skillsRainAllBtn" class="btn-primary-pill" type="button">&#128184; Rain All Skills</button>
+          </div>
+          <div id="skillsMatrixGrid" class="skills-matrix-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TORN-PAPER FOOTER -->
+    <div class="torn-divider torn-to-cream" aria-hidden="true"></div>
+    <footer id="contactFooter" class="editorial-footer">
+      <div class="footer-inner">
+        <div class="footer-links">
+          <a href="https://github.com/plakshaa" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+          <a href="https://www.linkedin.com/in/plaksha" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+          <button id="footerCopyEmail" class="footer-link-btn" type="button">Email &#8599;</button>
+          <button id="footerReplayEntry" class="footer-link-btn" type="button">Stamp Ritual &#10047;</button>
+        </div>
+        <div class="footer-credit">
+          © 2026 Plaksha Sharma · Crafted for <strong>plaksha.cv</strong>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== CASE STUDY / FRIEND INSPECTOR MODAL ==================== -->
+  <div id="detailModal" class="detail-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalBackdrop" class="modal-backdrop"></div>
+    <div id="modalBody" class="modal-card"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
