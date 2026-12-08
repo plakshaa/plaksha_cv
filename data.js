@@ -27,16 +27,13 @@ window.PORTFOLIO_DATA = {
   // Skill banknotes / confetti tossed on stamp entry & skill clicks
   skillBills: [
     { label: "C++", code: "CPP-99", value: "1000", bg: "#E9F8F0", border: "#10B981", ink: "#065F46" },
-    { label: "PYTHON", code: "PYT-31", value: "500", bg: "#EAF4FF", border: "#3B82F6", ink: "#1E3A8A" },
     { label: "REACT.JS", code: "RCT-19", value: "1000", bg: "#F2ECFF", border: "#8B5CF6", ink: "#4C1D95" },
-    { label: "NEXT.JS", code: "NXT-15", value: "1000", bg: "#F2ECFF", border: "#7C3AED", ink: "#3B0764" },
     { label: "NODE.JS", code: "NOD-22", value: "1000", bg: "#E9F8F0", border: "#059669", ink: "#064E3B" },
     { label: "SOLIDITY", code: "SOL-01", value: "1000", bg: "#FFF6DB", border: "#D97706", ink: "#78350F" },
     { label: "XRPL", code: "XRP-88", value: "1000", bg: "#FFEBF3", border: "#EC4899", ink: "#831843" },
     { label: "DSA & OS", code: "CS-101", value: "1000", bg: "#EAF4FF", border: "#2563EB", ink: "#1E40AF" },
     { label: "FIGMA & UI/UX", code: "UX-24", value: "500", bg: "#FFEBF3", border: "#DB2777", ink: "#831843" },
     { label: "LEADERSHIP", code: "LDR-01", value: "1000", bg: "#FFF6DB", border: "#B45309", ink: "#78350F" },
-    { label: "DATA ANALYTICS", code: "DAT-90", value: "500", bg: "#FFF1E6", border: "#EA580C", ink: "#7C2D12" },
     { label: "COMMUNICATION", code: "COM-50", value: "500", bg: "#F2ECFF", border: "#9333EA", ink: "#581C87" },
   ],
 
@@ -280,12 +277,12 @@ window.PORTFOLIO_DATA = {
     { title: "IEEE Xplore Research Publication", issuer: "IEEE", tag: "AI in Educational Accessibility" },
   ],
 
-  // Complete Deduplicated Master Skill Matrix (every single skill from all resumes)
+  // Curated Master Skill Matrix
   skillGroups: [
     {
       group: "Languages",
       accent: "#059669",
-      items: ["C++", "Python", "Java", "JavaScript (ES6+)", "TypeScript", "SQL", "Solidity", "R", "HTML5", "CSS3"],
+      items: ["C++", "JavaScript (ES6+)", "SQL", "Solidity", "HTML5", "CSS3"],
     },
     {
       group: "CS Fundamentals",
@@ -295,32 +292,32 @@ window.PORTFOLIO_DATA = {
     {
       group: "Full-Stack & Security",
       accent: "#7C3AED",
-      items: ["React.js (Hooks & State)", "Next.js", "Tailwind CSS", "Node.js", "Express.js", "Django", "RESTful APIs", "WebSockets", "JWT Authentication", "bcrypt", "SQL Injection Prevention", "RBAC"],
+      items: ["React.js (Hooks & State)", "Tailwind CSS", "Node.js", "WebSockets", "bcrypt", "SQL Injection Prevention"],
     },
     {
       group: "Databases & DevOps",
       accent: "#0284C7",
-      items: ["MongoDB", "MySQL", "PostgreSQL", "Prisma", "Git", "GitHub", "Vercel", "Docker"],
+      items: ["MySQL", "Git", "GitHub", "Vercel"],
     },
     {
       group: "Web3 & Blockchain",
       accent: "#D97706",
-      items: ["Ethereum", "Smart Contracts", "XRPL (XRP Ledger)", "XRPL Hooks", "Farcaster Frames", "WalletConnect", "Ethers.js", "Web3.js", "IPFS", "Decentralized Identity"],
+      items: ["Ethereum", "Smart Contracts", "XRPL (XRP Ledger)", "Decentralized Identity"],
     },
     {
       group: "AI/ML & Data BI",
       accent: "#EA580C",
-      items: ["Foundational AI/ML", "Data Analytics", "Tableau", "Microsoft Excel", "PowerPoint", "Google Sheets"],
+      items: ["Foundational AI/ML", "Tableau", "Microsoft Excel", "PowerPoint", "Google Sheets"],
     },
     {
       group: "Product & UI/UX",
       accent: "#DB2777",
-      items: ["Figma", "Notion", "User Research", "Wireframing", "Prototyping", "User Flows & Journey Maps", "Information Architecture", "User-Centered Design", "Usability Testing", "Product Roadmap", "PRD & User Stories", "Backlog Management", "MVP Development", "A/B Testing Concepts", "User Feedback Synthesis"],
+      items: ["Figma", "Notion", "User Research", "Prototyping", "User-Centered Design", "Usability Testing", "A/B Testing Concepts"],
     },
     {
       group: "Strategy, Ops & Leadership",
       accent: "#6D28D9",
-      items: ["Nonprofit Management", "Budget Management", "Financial Reporting", "Grant Research", "Strategic Planning", "Go-to-Market (GTM) Strategy", "Strategic Partnerships", "Lead Generation & Pitching", "Ecosystem Growth & Community", "Market Research", "Trend & Ecosystem Analysis", "Public Policy Awareness", "Creative Strategy", "Content Marketing", "Scriptwriting", "Storytelling", "Campaign Management", "Performance Marketing", "Google/Meta Ads", "Project Management", "Vendor Coordination", "Event Planning", "Stakeholder Relations", "Technical Writing", "Public Speaking", "Team Leadership", "Cross-Functional Collaboration", "Time Management", "Communication", "Adaptability"],
+      items: ["Nonprofit Management", "Budget Management", "Grant Research", "Strategic Planning", "Go-to-Market (GTM) Strategy", "Strategic Partnerships", "Market Research", "Storytelling", "Project Management", "Event Planning", "Stakeholder Relations", "Technical Writing", "Public Speaking", "Team Leadership", "Time Management", "Communication"],
     },
   ],
 };
