@@ -81,13 +81,44 @@ window.PORTFOLIO_DATA = {
     },
   },
 
-  // Featured Engineering Case Studies (3 core builds with direct GitHub repositories)
+  // Featured Case Studies (Sphere3Verse UI/UX first + 3 Web3 & Systems builds)
   caseStudies: [
     {
-      id: "proj-trustpay",
-      index: "01 / 03",
+      id: "story-sphere3verse",
+      index: "01 / 04",
       cardTheme: "theme-lavender",
       accent: "#7C3AED",
+      metricHero: "End-to-End UX",
+      title: "Sphere3Verse — FST Client Website & Design System",
+      org: "Figma · Notion · Remote, UK · Dec 2025 – Mar 2026",
+      summary:
+        "Led UI/UX design initiatives for internal and client-facing websites at Sphere3Verse—taking the flagship FST client website from brief and user flows through reusable Figma design systems, interactive prototypes, and developer handoff.",
+      processSteps: [
+        { n: "01", title: "Brief & Audit", desc: "Translated UK client goals into structured flows in Notion." },
+        { n: "02", title: "Wireframes", desc: "Mapped intuitive responsive page hierarchy & journeys." },
+        { n: "03", title: "Design System", desc: "Built reusable Figma components for multi-site consistency." },
+        { n: "04", title: "High-Fi Handoff", desc: "Shipped interactive prototypes & specs to developers." },
+      ],
+      highlights: [
+        "Designed the flagship FST client website end-to-end from wireframes and user flows to high-fidelity Figma prototypes and dev handoff",
+        "Built scalable design systems and reusable UI components to maintain visual cohesion across multiple client and internal builds",
+        "Designed brand storytelling creatives and visuals aligned with Sphere3Verse's X (Twitter) growth strategy",
+      ],
+      stats: [
+        { k: "Client Build", v: "FST Website" },
+        { k: "Deliverable", v: "Figma System" },
+        { k: "Scope", v: "End-to-End" },
+      ],
+      tags: ["Figma", "Design Systems", "Prototyping", "Notion", "Responsive UI", "Brand Storytelling"],
+      link: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
+      linkLabel: "Open FST in Figma",
+      previewType: "uiux",
+    },
+    {
+      id: "proj-trustpay",
+      index: "02 / 04",
+      cardTheme: "theme-mint",
+      accent: "#059669",
       metricHero: "Days → Sec",
       title: "TrustPay — Blockchain Payment Platform",
       org: "XRPL · Next.js · GTM Strategy · Mar 2025",
@@ -109,7 +140,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "proj-charmcaster",
-      index: "02 / 03",
+      index: "03 / 04",
       cardTheme: "theme-rose",
       accent: "#DB2777",
       metricHero: "On-Chain ID",
@@ -133,7 +164,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       id: "proj-backend-platform",
-      index: "03 / 03",
+      index: "04 / 04",
       cardTheme: "theme-sky",
       accent: "#2563EB",
       metricHero: "JWT + RBAC",
@@ -270,31 +301,8 @@ window.PORTFOLIO_DATA = {
     },
   ],
 
-  // Detailed Journal UI/UX Case Studies (Opened via Modal without crowding Hero Grid)
+  // Detailed Journal UI/UX Case Studies
   journalCaseDetails: [
-    {
-      id: "story-sphere3verse",
-      badge: "Creative & UI/UX Internship · Dec 2025 – Mar 2026",
-      title: "Sphere3Verse — Creative & UI/UX Design Intern",
-      org: "Remote, United Kingdom · Figma & Notion",
-      metricHero: "FST + System",
-      summary:
-        "Led UI/UX design initiatives for internal and client-facing websites while crafting X (Twitter) brand visuals, scalable design systems, and the complete end-to-end FST client website experience.",
-      highlights: [
-        "Designed the major client website for FST from initial wireframing and user flows through high-fidelity Figma prototypes and final developer handoff",
-        "Built scalable design systems and reusable UI components to maintain visual and interaction consistency across multiple web projects",
-        "Collaborated closely with cross-functional teams in Notion to turn business objectives into conversion-oriented, responsive digital experiences",
-        "Designed and managed visual brand content for Sphere3Verse's X (Twitter) presence to drive audience alignment and community growth",
-      ],
-      stats: [
-        { k: "Client Build", v: "FST Website" },
-        { k: "Location", v: "Remote · UK" },
-        { k: "Toolkit", v: "Figma · Notion" },
-      ],
-      tags: ["Figma", "Notion", "Design Systems", "Wireframing", "Prototyping", "Brand Storytelling", "Responsive UI"],
-      link: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
-      linkLabel: "Open FST in Figma",
-    },
     {
       id: "story-portfolio-ux",
       badge: "UI/UX Case Study · May 2026 – Present",
@@ -601,8 +609,13 @@ window.PORTFOLIO_DATA = {
     ],
   },
 
-  // Curated Master Skill Matrix
+  // Curated Master Skill Matrix (Product & UI/UX featured first)
   skillGroups: [
+    {
+      group: "Product & UI/UX",
+      accent: "#DB2777",
+      items: ["Figma", "Notion", "User Research", "Prototyping", "User-Centered Design", "Usability Testing", "A/B Testing Concepts"],
+    },
     {
       group: "Languages",
       accent: "#059669",
@@ -632,11 +645,6 @@ window.PORTFOLIO_DATA = {
       group: "AI/ML & Data BI",
       accent: "#EA580C",
       items: ["Foundational AI/ML", "Tableau", "Microsoft Excel", "PowerPoint", "Google Sheets"],
-    },
-    {
-      group: "Product & UI/UX",
-      accent: "#DB2777",
-      items: ["Figma", "Notion", "User Research", "Prototyping", "User-Centered Design", "Usability Testing", "A/B Testing Concepts"],
     },
     {
       group: "Strategy, Ops & Leadership",

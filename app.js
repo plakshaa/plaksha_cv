@@ -1039,6 +1039,14 @@
 
   // ==================== CASE STUDY & ARCHIVE GRIDS ====================
   function renderMockup(cs) {
+    if (cs.previewType === "uiux") {
+      return `
+        <div class="mockup-frame">
+          <div class="mock-row"><strong>FST Client Website</strong><span class="mock-pill">Figma System</span></div>
+          <div class="mock-row"><span>Flows -> Wireframes</span><span>High-Fi Handoff</span></div>
+          <div class="mock-row"><span>Brand + UI Tokens</span><strong>Sphere3Verse UK</strong></div>
+        </div>`;
+    }
     if (cs.previewType === "fintech") {
       return `
         <div class="mockup-frame">
@@ -2331,6 +2339,23 @@
           .map((s) => `<div class="modal-stat-cell"><span class="modal-stat-val">${escapeHtml(s.v)}</span><span class="modal-stat-key">${escapeHtml(s.k)}</span></div>`)
           .join("")}
       </div>
+
+      ${
+        item.processSteps && item.processSteps.length
+          ? `<div class="jny-r-process" style="margin-bottom:14px;">
+              ${item.processSteps
+                .map(
+                  (ps) => `
+                <div class="jny-r-step">
+                  <span class="jny-r-step-n">${escapeHtml(ps.n)}</span>
+                  <strong>${escapeHtml(ps.title)}</strong>
+                  <p>${escapeHtml(ps.desc)}</p>
+                </div>`
+                )
+                .join("")}
+            </div>`
+          : ""
+      }
 
       <p style="margin:0 0 10px; color:var(--ink-secondary); font-size:0.95rem;">${escapeHtml(item.summary)}</p>
       <ul class="modal-highlights">
