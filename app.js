@@ -827,80 +827,68 @@
       case "theme-staircase":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Rising Community Staircase from Lower-Left toward Summit Right -->
-            <path d="M56 444 L148 444 L148 392 L226 392 L226 340 L304 340 L304 286 L382 286 L382 232 L498 232 L498 444 Z" fill="#ddd6fe" opacity="0.52" />
-            <path d="M56 444 H148 V392 H226 V340 H304 V286 H382 V232 H498" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" opacity="0.34" />
-            <!-- Summit glow beacon -->
-            <circle cx="445" cy="146" r="46" fill="#fb923c" opacity="0.18" />
-            <circle cx="445" cy="146" r="24" fill="#fbbf24" opacity="0.26" />
-            <!-- People Moving Forward Together on Each Step -->
-            <!-- Person 1 on step 1 -->
-            <g opacity="0.46" fill="#5b21b6">
+            <!-- Rising Community Staircase from Lower-Left toward Summit Cosmos Star -->
+            <path d="M56 444 L148 444 L148 392 L226 392 L226 340 L304 340 L304 286 L382 286 L382 232 L498 232 L498 444 Z" fill="#e0e7ff" opacity="0.62" />
+            <path d="M56 444 H148 V392 H226 V340 H304 V286 H382 V232 H498" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" opacity="0.34" />
+            <!-- Cosmos summit starlight halo -->
+            <circle cx="445" cy="146" r="46" fill="#6366f1" opacity="0.14" />
+            <circle cx="445" cy="146" r="24" fill="#38bdf8" opacity="0.22" />
+            <g opacity="0.46" fill="#312e81">
               <circle cx="110" cy="368" r="10" />
               <path d="M98 416 L104 382 H116 L122 416 L116 442 H102 Z" />
             </g>
-            <!-- Person 2 climbing step 2 with teammate reaching back -->
-            <g opacity="0.48" fill="#6d28d9">
+            <g opacity="0.48" fill="#4f46e5">
               <circle cx="182" cy="316" r="10" />
               <path d="M170 364 L176 330 H188 L194 364 L189 390 H173 Z" />
-              <path d="M188 338 L222 320" stroke="#6d28d9" stroke-width="5" stroke-linecap="round" />
+              <path d="M188 338 L222 320" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" />
             </g>
-            <!-- Person 3 helping hand from step 3 -->
-            <g opacity="0.5" fill="#db2777">
+            <g opacity="0.5" fill="#7c3aed">
               <circle cx="256" cy="262" r="10.5" />
               <path d="M244 312 L250 276 H262 L268 312 L262 338 H248 Z" />
-              <path d="M248 286 L222 320" stroke="#db2777" stroke-width="5" stroke-linecap="round" />
+              <path d="M248 286 L222 320" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" />
             </g>
-            <!-- Person 4 cheering forward on step 4 -->
-            <g opacity="0.52" fill="#c2410c">
+            <g opacity="0.52" fill="#0284c7">
               <circle cx="338" cy="208" r="10.5" />
               <path d="M326 258 L332 222 H344 L350 258 L345 284 H329 Z" />
-              <path d="M344 232 L366 206" stroke="#c2410c" stroke-width="5" stroke-linecap="round" />
+              <path d="M344 232 L366 206" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
             </g>
-            <!-- Lead figure at summit step with signature rectangular glasses outline -->
             <g opacity="0.58">
-              <circle cx="445" cy="148" r="12" fill="#4c1d95" />
-              <rect x="436" y="144" width="8" height="6" rx="1.5" stroke="#fef3c7" stroke-width="1.4" fill="none" />
-              <rect x="446" y="144" width="8" height="6" rx="1.5" stroke="#fef3c7" stroke-width="1.4" fill="none" />
-              <path d="M431 204 L437 164 H453 L459 204 L452 230 H436 Z" fill="#9f1239" />
+              <circle cx="445" cy="148" r="12" fill="#1e1b4b" />
+              <rect x="436" y="144" width="8" height="6" rx="1.5" stroke="#e0f2fe" stroke-width="1.4" fill="none" />
+              <rect x="446" y="144" width="8" height="6" rx="1.5" stroke="#e0f2fe" stroke-width="1.4" fill="none" />
+              <path d="M431 204 L437 164 H453 L459 204 L452 230 H436 Z" fill="#4f46e5" />
             </g>
           </svg>`;
       case "theme-uiux":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Vibrant Paint Splash Clouds & Gradient Blobs -->
             <ellipse cx="430" cy="82" rx="92" ry="64" fill="#fb7185" opacity="0.22" />
             <ellipse cx="94" cy="378" rx="96" ry="58" fill="#38bdf8" opacity="0.22" />
-            <ellipse cx="420" cy="368" rx="108" ry="66" fill="#facc15" opacity="0.22" />
-            <ellipse cx="268" cy="240" rx="124" ry="74" fill="#c084fc" opacity="0.16" />
-            <!-- Flowing Multi-Color Bezier Curve & Anchor Nodes -->
+            <ellipse cx="420" cy="368" rx="108" ry="66" fill="#facc15" opacity="0.2" />
+            <ellipse cx="268" cy="240" rx="124" ry="74" fill="#a78bfa" opacity="0.16" />
             <path d="M24 388 C128 290, 212 436, 336 330 C414 264, 466 196, 502 126" stroke="#ec4899" stroke-width="3" stroke-dasharray="7 5" opacity="0.45" />
             <rect x="331" y="325" width="10" height="10" rx="2" fill="#ffffff" stroke="#db2777" stroke-width="2.2" opacity="0.7" />
-            <rect x="148" y="346" width="10" height="10" rx="2" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2" opacity="0.7" />
-            <!-- Floating Multi-Color Palette Swatch Chips -->
-            <g transform="translate(342, 32)" opacity="0.56">
-              <rect x="0" y="0" width="146" height="44" rx="22" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.5" />
+            <rect x="148" y="346" width="10" height="10" rx="2" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" opacity="0.7" />
+            <g transform="translate(342, 32)" opacity="0.62">
+              <rect x="0" y="0" width="146" height="44" rx="22" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5" />
               <circle cx="26" cy="22" r="11" fill="#fb923c" />
               <circle cx="56" cy="22" r="11" fill="#ec4899" />
-              <circle cx="86" cy="22" r="11" fill="#8b5cf6" />
+              <circle cx="86" cy="22" r="11" fill="#6366f1" />
               <circle cx="116" cy="22" r="11" fill="#38bdf8" />
             </g>
-            <!-- Figma Component Selection Box Motif -->
-            <g opacity="0.34" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4">
+            <g opacity="0.34" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 4">
               <rect x="316" y="294" width="164" height="122" rx="10" />
             </g>
           </svg>`;
       case "theme-research":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Assistive Audio-to-Caption Waveform -->
-            <path d="M18 370 Q42 328 66 370 T114 370 T162 340 T210 370 T258 314 T306 370 T354 336 T402 370 T450 352 T502 370" stroke="#10b981" stroke-width="3" opacity="0.34" />
-            <path d="M18 392 Q54 366 90 392 T162 392 T234 358 T306 392 T378 364 T450 392 T502 380" stroke="#7c3aed" stroke-width="2.2" opacity="0.24" />
-            <!-- Neural Network Nodes & IEEE Seal -->
-            <g opacity="0.28" stroke="#059669" stroke-width="1.8">
-              <circle cx="384" cy="96" r="12" fill="#d1fae5" />
+            <path d="M18 370 Q42 328 66 370 T114 370 T162 340 T210 370 T258 314 T306 370 T354 336 T402 370 T450 352 T502 370" stroke="#0284c7" stroke-width="3" opacity="0.32" />
+            <path d="M18 392 Q54 366 90 392 T162 392 T234 358 T306 392 T378 364 T450 392 T502 380" stroke="#6366f1" stroke-width="2.2" opacity="0.26" />
+            <g opacity="0.3" stroke="#0284c7" stroke-width="1.8">
+              <circle cx="384" cy="96" r="12" fill="#e0f2fe" />
               <circle cx="446" cy="68" r="10" fill="#ede9fe" />
-              <circle cx="456" cy="138" r="14" fill="#d1fae5" />
+              <circle cx="456" cy="138" r="14" fill="#e0f2fe" />
               <line x1="395" y1="91" x2="436" y2="72" />
               <line x1="394" y1="104" x2="444" y2="132" />
               <line x1="448" y1="78" x2="454" y2="124" />
@@ -909,10 +897,10 @@
       case "theme-empathy":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <circle cx="395" cy="128" r="72" fill="#f9a8d4" opacity="0.22" />
-            <circle cx="438" cy="158" r="64" fill="#c4b5fd" opacity="0.24" />
-            <circle cx="118" cy="356" r="82" fill="#fbcfe8" opacity="0.24" />
-            <g opacity="0.3" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5 5">
+            <circle cx="395" cy="128" r="72" fill="#f9a8d4" opacity="0.2" />
+            <circle cx="438" cy="158" r="64" fill="#c7d2fe" opacity="0.24" />
+            <circle cx="118" cy="356" r="82" fill="#e0e7ff" opacity="0.26" />
+            <g opacity="0.3" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5 5">
               <line x1="260" y1="300" x2="490" y2="300" />
               <line x1="375" y1="210" x2="375" y2="430" />
             </g>
@@ -920,24 +908,25 @@
       case "theme-keepsake":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Stitched Parchment Endpaper Pocket & Wax Seal -->
-            <path d="M36 330 Q260 368 484 330 L484 446 L36 446 Z" fill="#fef3c7" opacity="0.5" />
-            <path d="M44 338 Q260 374 476 338" stroke="#d97706" stroke-width="2" stroke-dasharray="6 6" opacity="0.46" />
-            <circle cx="432" cy="108" r="34" fill="#f59e0b" opacity="0.18" />
-            <path d="M424 102 L432 114 L442 98" stroke="#b45309" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+            <path d="M36 330 Q260 368 484 330 L484 446 L36 446 Z" fill="#eef2ff" opacity="0.6" />
+            <path d="M44 338 Q260 374 476 338" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 6" opacity="0.38" />
+            <circle cx="432" cy="108" r="34" fill="#818cf8" opacity="0.16" />
+            <path d="M432 86 L436 102 L452 106 L436 110 L432 126 L428 110 L412 106 L428 102 Z" fill="#f59e0b" opacity="0.45" />
           </svg>`;
       default:
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Property of Plaksha · Clear Specs & Adventure Trail Watermark -->
-            <path d="M36 410 Q140 356 226 392 T414 344 Q464 328 492 292" stroke="#8b5cf6" stroke-width="2.4" stroke-dasharray="6 8" opacity="0.34" />
-            <g transform="translate(362, 342) rotate(-8)" opacity="0.22">
-              <rect x="2" y="4" width="40" height="28" rx="8" stroke="#5b21b6" stroke-width="3" fill="#ffffff" />
-              <path d="M42 15 C46 12 56 12 60 15" stroke="#5b21b6" stroke-width="3" />
-              <rect x="60" y="4" width="40" height="28" rx="8" stroke="#5b21b6" stroke-width="3" fill="#ffffff" />
-            </g>
-            <circle cx="458" cy="72" r="5" fill="#f59e0b" opacity="0.35" />
-            <circle cx="438" cy="52" r="3.5" fill="#ec4899" opacity="0.35" />
+            <!-- Swan White Flyleaf · Cosmos Constellations & Starlight Orbit -->
+            <ellipse cx="260" cy="230" rx="228" ry="188" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="5 8" opacity="0.22" />
+            <path d="M46 72 L94 46 L146 68 L178 32" stroke="#4f46e5" stroke-width="1.2" opacity="0.25" />
+            <circle cx="46" cy="72" r="3.5" fill="#38bdf8" opacity="0.55" />
+            <circle cx="94" cy="46" r="4" fill="#818cf8" opacity="0.6" />
+            <circle cx="146" cy="68" r="3" fill="#ec4899" opacity="0.55" />
+            <circle cx="178" cy="32" r="4.5" fill="#f59e0b" opacity="0.6" />
+            <circle cx="468" cy="62" r="4" fill="#38bdf8" opacity="0.55" />
+            <circle cx="444" cy="44" r="2.5" fill="#6366f1" opacity="0.5" />
+            <path d="M472 396 L475 406 L485 409 L475 412 L472 422 L469 412 L459 409 L469 406 Z" fill="#6366f1" opacity="0.45" />
+            <path d="M48 404 L50 411 L57 413 L50 415 L48 422 L46 415 L39 413 L46 411 Z" fill="#38bdf8" opacity="0.5" />
           </svg>`;
     }
   }
@@ -955,7 +944,7 @@
         </span>
         <button class="jpage-mute-btn" type="button" data-video-mute aria-label="Toggle video sound">${soundLabel}</button>
       </div>
-      <div class="jpage-ownership ${isReader ? "is-reader" : ""}">${escapeHtml(JW.ownershipLine)}</div>
+      <div class="jpage-ownership ${isReader ? "is-reader" : ""}" ${isReader ? 'id="jnyReaderTitle"' : ""}>${escapeHtml(JW.ownershipLine)}</div>
     `;
   }
 
@@ -1210,12 +1199,14 @@
     THEME_CLASSES.forEach((cls) => jnyReaderPaper.classList.remove(cls));
     jnyReaderPaper.classList.add(p.theme || "theme-intro");
 
-    const secs = [
-      { id: "r-sec-01", num: "01", label: "Overview" },
-      { id: "r-sec-02", num: "02", label: p.isVault ? "Artifacts & Figma" : "Storyline & Highlights" },
-      { id: "r-sec-03", num: "03", label: p.processSteps ? "Creation Process" : p.isVault ? "Credentials" : "Impact Metrics" },
-      { id: "r-sec-04", num: "04", label: "Links & Notes" },
-    ];
+    const secs = p.hasVideo
+      ? [{ id: "r-sec-01", num: "01", label: "Property of Plaksha" }]
+      : [
+          { id: "r-sec-01", num: "01", label: "Overview" },
+          { id: "r-sec-02", num: "02", label: p.isVault ? "Artifacts & Figma" : "Storyline & Highlights" },
+          { id: "r-sec-03", num: "03", label: p.processSteps ? "Creation Process" : p.isVault ? "Credentials" : "Impact Metrics" },
+          { id: "r-sec-04", num: "04", label: "Links & Notes" },
+        ];
 
     jnyReaderToc.innerHTML = secs
       .map(
@@ -1282,14 +1273,22 @@
           </div>
         </div>`;
 
-    jnyReaderPaper.innerHTML = `
+    jnyReaderPaper.innerHTML = p.hasVideo
+      ? `
+      <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
+      <div id="r-sec-01" data-reader-sec="0" class="jny-r-block jny-r-hero is-intro-reader">
+        <div class="jny-r-paper-top">
+          <span class="jny-r-page-tag">PAGE ${escapeHtml(p.code)}</span>
+        </div>
+        ${buildIntroMediaHtml(true)}
+      </div>`
+      : `
       <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
       <div id="r-sec-01" data-reader-sec="0" class="jny-r-block jny-r-hero">
         <div class="jny-r-paper-top">
           <span class="jny-r-page-tag">PAGE ${escapeHtml(p.code)} · ${escapeHtml(p.label.toUpperCase())}</span>
           <span class="jny-r-period">${escapeHtml(p.dateTag || "")}</span>
         </div>
-        ${p.hasVideo ? buildIntroMediaHtml(true) : ""}
         <h2 id="jnyReaderTitle" class="jny-r-title">${escapeHtml(p.headline)}</h2>
         <div class="jny-r-org">${escapeHtml(p.org)}</div>
         <p class="jny-r-summary">${escapeHtml(p.summary)}</p>
@@ -1563,8 +1562,24 @@
       .join("");
 
     jnyChaptersList.innerHTML = pages
-      .map(
-        (p, idx) => `
+      .map((p, idx) =>
+        p.hasVideo
+          ? `
+      <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card is-intro-card ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
+        <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
+        <div class="jny-page-sheen" aria-hidden="true"></div>
+        <div class="jny-page-spine" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="jny-page-inner is-intro-inner">
+          <div class="jny-page-top">
+            <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
+            <span class="jny-page-open-hint">Open page &#8599;</span>
+          </div>
+          ${buildIntroMediaHtml(false)}
+        </div>
+      </article>`
+          : `
       <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
         <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
         <div class="jny-page-sheen" aria-hidden="true"></div>
@@ -1576,7 +1591,6 @@
             <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
             <span class="jny-page-date">${escapeHtml(p.dateTag || "")}</span>
           </div>
-          ${p.hasVideo ? buildIntroMediaHtml(false) : ""}
           <div class="jny-page-eyebrow">${escapeHtml(p.label)} · ${escapeHtml(p.org)}</div>
           <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
           <p class="jny-page-summary">${escapeHtml(p.summary)}</p>
@@ -1593,7 +1607,7 @@
           }
 
           <ul class="jny-page-bullets">
-            ${p.highlights.slice(0, p.hasVideo ? 2 : 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+            ${(p.highlights || []).slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
           </ul>
 
           <div class="jny-page-foot">

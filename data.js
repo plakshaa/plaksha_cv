@@ -517,22 +517,8 @@ window.PORTFOLIO_DATA = {
         id: "intro",
         code: "01",
         theme: "theme-intro",
-        label: "Property of Plaksha",
-        dateTag: "Journal Flyleaf · 2022–2026",
-        org: "Plaksha Sharma · Clear Specs · CS × Design × Leadership",
-        headline: "Welcome inside my adventures.",
+        label: "Intro",
         hasVideo: true,
-        summary:
-          "Engineering precision, community impact, accessible AI research, and human-first UI/UX design—collected page by page inside one personal notebook.",
-        highlights: [
-          "Wearing clear specs and blending code, storytelling & audience insights across projects from Jammu and Noida to Remote UK.",
-          "Flip smoothly across the pages to explore my development stack, people climbing together in IEEE & NAT leadership, IEEE Xplore research, and colorful UI/UX design craft.",
-        ],
-        metrics: [
-          { v: "07 Pages", k: "Curated Story" },
-          { v: "8.2 CGPA", k: "B.Tech AI/ML" },
-          { v: "Sphere3Verse", k: "Creative Intern" },
-        ],
         links: [],
       },
       {
