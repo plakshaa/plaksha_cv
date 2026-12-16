@@ -131,12 +131,47 @@
     return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
   }
 
-  function compactSkillText(label) {
-    const s = String(label || "").trim();
-    if (s.length <= 20) return s;
-    const parenIdx = s.indexOf(" (");
-    if (parenIdx > 3) return s.slice(0, parenIdx);
-    return `${s.slice(0, 18)}…`;
+  function wrapDropletLabel(text, ctxRef) {
+    const clean = String(text || "").trim();
+    const compact = clean.length > 22 && clean.includes(" (") ? clean.slice(0, clean.indexOf(" (")) : clean;
+    const words = compact.split(/\s+/).filter(Boolean);
+
+    if (words.length >= 2 && compact.length > 10) {
+      let fontSize = words.length >= 3 && compact.length > 20 ? 8.6 : 9.3;
+      ctxRef.font = `700 ${fontSize}px 'Inter', sans-serif`;
+      const singleW = ctxRef.measureText(compact).width;
+      let bestSplit = null;
+      let bestMaxW = singleW;
+
+      for (let idx = 1; idx < words.length; idx++) {
+        const l1 = words.slice(0, idx).join(" ");
+        const l2 = words.slice(idx).join(" ");
+        const maxW = Math.max(ctxRef.measureText(l1).width, ctxRef.measureText(l2).width);
+        if (maxW < bestMaxW) {
+          bestMaxW = maxW;
+          bestSplit = [l1, l2];
+        }
+      }
+
+      if (bestSplit && bestMaxW < singleW * 0.88) {
+        if (bestMaxW > 70) {
+          fontSize = Math.max(7.6, Number((fontSize * (70 / bestMaxW)).toFixed(2)));
+          ctxRef.font = `700 ${fontSize}px 'Inter', sans-serif`;
+          bestMaxW = Math.max(ctxRef.measureText(bestSplit[0]).width, ctxRef.measureText(bestSplit[1]).width);
+        }
+        return { lines: bestSplit, fontSize, maxLineW: bestMaxW };
+      }
+    }
+
+    let fontSize = compact.length > 14 ? 9.1 : 10.2;
+    ctxRef.font = `700 ${fontSize}px 'Inter', sans-serif`;
+    let singleW = ctxRef.measureText(compact).width;
+    if (singleW > 72) {
+      fontSize = Math.max(7.8, Number((fontSize * (72 / singleW)).toFixed(2)));
+      ctxRef.font = `700 ${fontSize}px 'Inter', sans-serif`;
+      singleW = ctxRef.measureText(compact).width;
+    }
+    return { lines: [compact], fontSize, maxLineW: singleW };
   }
 
   function buildDropletPool(skillLabel = null) {
@@ -148,14 +183,14 @@
           break;
         }
       }
-      return [{ label: compactSkillText(skillLabel), tint }];
+      return [{ label: skillLabel, tint }];
     }
 
     const list = [];
     const seen = new Set();
     for (const g of DATA.skillGroups || []) {
       for (const item of g.items || []) {
-        const text = compactSkillText(item);
+        const text = String(item || "").trim();
         const key = text.toLowerCase();
         if (!seen.has(key)) {
           seen.add(key);
@@ -196,45 +231,78 @@
     const maxX = fullSky ? Math.max(120, viewW - 54) : Math.min(viewW - 54, ox + 180);
     const spanX = Math.max(80, maxX - minX);
 
+    fxCanvas.dataset.dropletShape = "circle";
+    if (fullSky && skillDroplets.length > 48) {
+      // Clear still-queued offscreen droplets from rapid repeat clicks so the new wave stays clean and uncrowded
+      for (let k = skillDroplets.length - 1; k >= 0; k--) {
+        if (skillDroplets[k].y < 10) skillDroplets.splice(k, 1);
+      }
+      if (rainStreaks.length > 40) rainStreaks.length = 40;
+    }
     ctx.save();
-    ctx.font = "700 10.5px 'Inter', sans-serif";
 
     for (let i = 0; i < total; i++) {
       const sk = ordered[i % ordered.length];
-      const textW = ctx.measureText(sk.label).width;
-      const rx = Math.max(25, Math.min(72, textW * 0.56 + 16));
-      const botR = Math.max(22, rx * 0.84);
-      const topH = rx * 1.28 + 10;
+      const wrapped = wrapDropletLabel(sk.label, ctx);
+      const chordHalf = wrapped.maxLineW * 0.5 + 11;
+      const chordY = wrapped.lines.length > 1 ? 10 : 3;
+      const r = Math.max(24, Math.min(48, Math.ceil(Math.hypot(chordHalf, chordY))));
 
-      const slotX = minX + ((i + 0.5) / total) * spanX + (Math.random() - 0.5) * 65;
-      const clampedX = Math.max(rx + 12, Math.min(viewW - rx - 12, slotX));
-      const startY = -topH - 20 - Math.random() * (viewH * 0.52) - (i / total) * 240;
+      const slotX = minX + ((i + 0.5) / total) * spanX + (Math.random() - 0.5) * 72;
+      const clampedX = Math.max(r + 12, Math.min(viewW - r - 12, slotX));
+      const startY = -r - 12 - Math.random() * (viewH * 0.62) - (i / total) * 280;
 
       skillDroplets.push({
+        isMicro: false,
         x: clampedX,
         y: startY,
-        vx: -0.25 + (Math.random() - 0.5) * 0.45,
-        vy: 3.4 + Math.random() * 2.6,
-        maxVy: 6.4 + Math.random() * 3.0,
-        rx,
-        botR,
-        topH,
+        vx: -0.2 + (Math.random() - 0.5) * 0.36,
+        vy: 3.8 + Math.random() * 2.4,
+        maxVy: 6.8 + Math.random() * 2.4,
+        r,
+        lines: wrapped.lines,
+        fontSize: wrapped.fontSize,
         swayPhase: Math.random() * Math.PI * 2,
         shimmer: Math.random() * Math.PI * 2,
         sunBoost: Boolean(options.sunBoost),
-        label: sk.label,
+        label: wrapped.lines.join(" "),
         tint: sk.tint,
       });
     }
 
-    for (let j = 0; j < Math.round(total * 0.9); j++) {
+    // Companion tiny spherical water beads for natural atmospheric rain depth
+    const microTotal = Math.round(total * 0.45);
+    for (let m = 0; m < microTotal; m++) {
+      const mr = 4 + Math.random() * 6.5;
+      const mx = fullSky
+        ? 16 + Math.random() * Math.max(80, viewW - 32)
+        : Math.max(16, Math.min(viewW - 16, ox + (Math.random() - 0.5) * 320));
+      skillDroplets.push({
+        isMicro: true,
+        x: mx,
+        y: -mr - 10 - Math.random() * (viewH * 0.72),
+        vx: -0.22 + (Math.random() - 0.5) * 0.28,
+        vy: 4.8 + Math.random() * 3.0,
+        maxVy: 8.6 + Math.random() * 2.4,
+        r: mr,
+        lines: [],
+        fontSize: 9,
+        swayPhase: Math.random() * Math.PI * 2,
+        shimmer: Math.random() * Math.PI * 2,
+        sunBoost: Boolean(options.sunBoost),
+        label: "",
+        tint: "#38bdf8",
+      });
+    }
+
+    for (let j = 0; j < Math.round(total * 0.85); j++) {
       rainStreaks.push({
         x: Math.random() * viewW,
         y: -40 - Math.random() * (viewH * 0.7),
         len: 14 + Math.random() * 22,
         vy: 11 + Math.random() * 7,
         vx: -0.9,
-        alpha: 0.25 + Math.random() * 0.35,
+        alpha: 0.22 + Math.random() * 0.28,
       });
     }
     ctx.restore();
@@ -329,125 +397,186 @@
     return rb.life < totalFrames;
   }
 
-  function traceDropletPath(rx, botR, topH) {
+  function traceCirclePath(r) {
     ctx.beginPath();
-    ctx.moveTo(0, -topH);
-    ctx.bezierCurveTo(rx * 0.32, -topH * 0.44, rx, -botR * 0.38, rx, 0);
-    ctx.bezierCurveTo(rx, botR * 0.72, rx * 0.52, botR, 0, botR);
-    ctx.bezierCurveTo(-rx * 0.52, botR, -rx, botR * 0.72, -rx, 0);
-    ctx.bezierCurveTo(-rx, -botR * 0.38, -rx * 0.32, -topH * 0.44, 0, -topH);
-    ctx.closePath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
   }
 
   function drawDroplet(d, t) {
     const fadeBottom = d.y > viewH - 90 ? Math.max(0, 1 - (d.y - (viewH - 90)) / 130) : 1;
     if (fadeBottom <= 0.02) return;
 
-    const tilt = Math.max(-0.14, Math.min(0.14, -d.vx * 0.08));
-    const glintPulse = 0.72 + 0.28 * Math.sin(t * 0.14 + d.shimmer);
-    const { rx, botR, topH } = d;
+    const r = d.r;
+    const glintPulse = 0.78 + 0.22 * Math.sin(t * 0.14 + d.shimmer);
 
     ctx.save();
     ctx.globalAlpha = fadeBottom;
     ctx.translate(d.x, d.y);
-    ctx.rotate(tilt);
 
-    // 1. Subtle wake mist above falling drop
-    const wakeGrad = ctx.createLinearGradient(0, -topH - 18, 0, -topH + 2);
-    wakeGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
-    wakeGrad.addColorStop(1, "rgba(186, 230, 253, 0.55)");
-    ctx.strokeStyle = wakeGrad;
-    ctx.lineWidth = 1.6;
+    // 1. Directional cast shadow strictly offset down-right + transmitted lens caustic core
+    const sxOff = r * 0.16;
+    const syOff = r * 0.22;
+    const shadowGrad = ctx.createRadialGradient(sxOff, syOff, r * 0.35, sxOff, syOff, r * 1.02);
+    shadowGrad.addColorStop(0, "rgba(15, 23, 42, 0.14)");
+    shadowGrad.addColorStop(0.72, "rgba(15, 23, 42, 0.08)");
+    shadowGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+    ctx.fillStyle = shadowGrad;
     ctx.beginPath();
-    ctx.moveTo(0, -topH - 18);
-    ctx.lineTo(0, -topH);
-    ctx.stroke();
-
-    // 2. Soft drop shadow beneath crystal water drop
-    ctx.save();
-    ctx.translate(3, 6);
-    traceDropletPath(rx, botR, topH);
-    ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+    ctx.arc(sxOff, syOff, r * 1.02, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
 
-    // 3. Translucent 3D spherical water fill
-    traceDropletPath(rx, botR, topH);
-    const bodyGrad = ctx.createRadialGradient(-rx * 0.3, -botR * 0.25, 2, rx * 0.08, botR * 0.15, Math.max(rx, topH) * 1.15);
-    bodyGrad.addColorStop(0, "rgba(255, 255, 255, 0.94)");
-    bodyGrad.addColorStop(0.28, "rgba(224, 242, 254, 0.86)");
-    bodyGrad.addColorStop(0.68, hexToRgba(d.tint, 0.28));
-    bodyGrad.addColorStop(1, "rgba(56, 189, 248, 0.56)");
+    // Warm transmitted focal caustic inside the shadow
+    const lensFx = r * 0.24;
+    const lensFy = r * 0.32;
+    const shadowCaustic = ctx.createRadialGradient(lensFx, lensFy, 0.5, lensFx, lensFy, r * 0.52);
+    shadowCaustic.addColorStop(0, d.sunBoost ? "rgba(254, 249, 195, 0.72)" : "rgba(255, 251, 235, 0.54)");
+    shadowCaustic.addColorStop(0.55, "rgba(186, 230, 253, 0.28)");
+    shadowCaustic.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = shadowCaustic;
+    ctx.beginPath();
+    ctx.arc(lensFx, lensFy, r * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Crystal-clear spherical water volume (strict complete circle)
+    traceCirclePath(r);
+    const bodyGrad = ctx.createRadialGradient(r * 0.22, r * 0.26, r * 0.06, r * 0.04, r * 0.05, r * 1.02);
+    bodyGrad.addColorStop(0, "rgba(255, 255, 255, 0.24)");
+    bodyGrad.addColorStop(0.52, "rgba(224, 242, 254, 0.36)");
+    bodyGrad.addColorStop(0.78, hexToRgba(d.tint, d.isMicro ? 0.12 : 0.09));
+    bodyGrad.addColorStop(0.92, "rgba(56, 189, 248, 0.32)");
+    bodyGrad.addColorStop(1, "rgba(30, 58, 138, 0.28)");
     ctx.fillStyle = bodyGrad;
     ctx.fill();
 
-    // Clip interior lighting reflections & caustic bounce
+    // Clip to exact circle for spherical Fresnel & caustic optics
     ctx.save();
-    traceDropletPath(rx, botR, topH);
+    traceCirclePath(r);
     ctx.clip();
 
-    // 4. Lower-right focused sunlight caustic refraction bounce
-    const causticGrad = ctx.createRadialGradient(rx * 0.22, botR * 0.52, 2, rx * 0.18, botR * 0.45, rx * 0.88);
-    causticGrad.addColorStop(0, d.sunBoost ? "rgba(254, 249, 195, 0.92)" : "rgba(254, 249, 195, 0.72)");
-    causticGrad.addColorStop(0.45, "rgba(186, 230, 253, 0.5)");
-    causticGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = causticGrad;
-    ctx.fillRect(-rx - 4, -topH - 4, rx * 2 + 8, topH + botR + 8);
+    // 3. Upper-left Fresnel refraction rim darkening (clean aqueous shadow band)
+    const fresnelDark = ctx.createRadialGradient(r * 0.24, r * 0.24, r * 0.58, r * 0.18, r * 0.18, r * 1.02);
+    fresnelDark.addColorStop(0, "rgba(15, 23, 42, 0)");
+    fresnelDark.addColorStop(0.76, "rgba(30, 58, 138, 0.05)");
+    fresnelDark.addColorStop(1, "rgba(15, 23, 42, 0.20)");
+    ctx.fillStyle = fresnelDark;
+    ctx.fillRect(-r - 2, -r - 2, r * 2 + 4, r * 2 + 4);
 
-    // Bottom bright inner meniscus highlight arc
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
-    ctx.lineWidth = 2.4;
+    // 4. Lower-right focused sunlight caustic bloom & meniscus curve
+    const causticGlow = ctx.createRadialGradient(r * 0.30, r * 0.34, 1, r * 0.24, r * 0.28, r * 0.74);
+    causticGlow.addColorStop(0, d.sunBoost ? "rgba(254, 249, 195, 0.94)" : "rgba(254, 249, 195, 0.84)");
+    causticGlow.addColorStop(0.38, "rgba(224, 242, 254, 0.68)");
+    causticGlow.addColorStop(0.74, "rgba(125, 211, 252, 0.20)");
+    causticGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = causticGlow;
+    ctx.fillRect(-r - 2, -r - 2, r * 2 + 4, r * 2 + 4);
+
+    if (d.sunBoost) {
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.24)";
+      ctx.lineWidth = Math.max(1.2, r * 0.085);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.76, Math.PI * 0.12, Math.PI * 0.56);
+      ctx.stroke();
+    }
+
+    // Crisp bright solar bounce arc hugging bottom-right inner wall
+    ctx.strokeStyle = "rgba(255, 253, 231, 0.92)";
+    ctx.lineWidth = Math.max(1.2, Math.min(3.2, r * 0.085));
+    ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.arc(0, botR * 0.08, rx * 0.76, Math.PI * 0.16, Math.PI * 0.78);
+    ctx.arc(0, 0, r * 0.84, Math.PI * 0.08, Math.PI * 0.56);
     ctx.stroke();
 
-    // 5. Primary top-left sunlight specular reflection ellipse
+    // 5. Curved spherical top-left glossy window reflection ribbon + sunlight hotspot
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.86 * glintPulse})`;
+    ctx.lineWidth = Math.max(1.1, Math.min(3.4, r * 0.09));
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.79, -Math.PI * 0.84, -Math.PI * 0.54);
+    ctx.stroke();
+
     ctx.save();
-    ctx.translate(-rx * 0.36, -botR * 0.2);
-    ctx.rotate(-0.52);
-    ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * glintPulse})`;
+    ctx.translate(-r * 0.36, -r * 0.36);
+    ctx.rotate(-0.74);
+    const sheenRx = r * 0.34;
+    const sheenRy = r * 0.18;
+    ctx.scale(1, sheenRy / sheenRx);
+    const domeGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, sheenRx);
+    domeGrad.addColorStop(0, `rgba(255, 255, 255, ${0.82 * glintPulse})`);
+    domeGrad.addColorStop(0.55, `rgba(255, 255, 255, ${0.34 * glintPulse})`);
+    domeGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = domeGrad;
     ctx.beginPath();
-    ctx.ellipse(0, 0, Math.max(4.5, rx * 0.22), Math.max(2.6, botR * 0.11), 0, 0, Math.PI * 2);
+    ctx.arc(0, 0, sheenRx, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
 
-    // Crisp sun-glint diamond sparkle near top curve
-    const gx = -rx * 0.22;
-    const gy = -botR * 0.48;
-    const gs = (d.sunBoost ? 5.2 : 4.0) * glintPulse;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.98)";
+    // Sharp primary sun specular spot + tiny 4-point solar lens glint
+    const gx = -r * 0.37;
+    const gy = -r * 0.37;
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.rotate(-0.68);
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.98 * glintPulse})`;
     ctx.beginPath();
-    ctx.moveTo(gx, gy - gs);
-    ctx.quadraticCurveTo(gx, gy, gx + gs, gy);
-    ctx.quadraticCurveTo(gx, gy, gx, gy + gs);
-    ctx.quadraticCurveTo(gx, gy, gx - gs, gy);
-    ctx.quadraticCurveTo(gx, gy, gx, gy - gs);
+    ctx.ellipse(0, 0, Math.max(1.5, r * 0.13), Math.max(0.9, r * 0.075), 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
 
-    // Subtle upper-right secondary rim glint
-    ctx.fillStyle = "rgba(254, 243, 199, 0.65)";
-    ctx.beginPath();
-    ctx.arc(rx * 0.42, -botR * 0.18, 2.2, 0, Math.PI * 2);
-    ctx.fill();
+    if (!d.isMicro) {
+      const gs = Math.max(2.2, (d.sunBoost ? r * 0.16 : r * 0.115) * glintPulse);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.98)";
+      ctx.beginPath();
+      ctx.moveTo(gx, gy - gs);
+      ctx.quadraticCurveTo(gx, gy, gx + gs, gy);
+      ctx.quadraticCurveTo(gx, gy, gx, gy + gs);
+      ctx.quadraticCurveTo(gx, gy, gx - gs, gy);
+      ctx.quadraticCurveTo(gx, gy, gx, gy - gs);
+      ctx.fill();
+
+      // Secondary opposite-rim solar catchlight dot
+      ctx.fillStyle = "rgba(255, 255, 255, 0.84)";
+      ctx.beginPath();
+      ctx.arc(r * 0.50, r * 0.50, Math.max(1.2, r * 0.05), 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
 
-    // Crisp outer glass edge
-    traceDropletPath(rx, botR, topH);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
-    ctx.lineWidth = 1.35;
+    // 6. Surface-tension directional glass rim around the complete circle
+    const rimGrad = ctx.createLinearGradient(-r, -r, r, r);
+    rimGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+    rimGrad.addColorStop(0.36, "rgba(51, 65, 85, 0.28)");
+    rimGrad.addColorStop(0.76, "rgba(56, 189, 248, 0.45)");
+    rimGrad.addColorStop(1, "rgba(255, 255, 255, 0.96)");
+    traceCirclePath(r);
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = d.isMicro ? 0.9 : 1.15;
     ctx.stroke();
 
-    // 6. Skill text cleanly suspended inside the water droplet belly
-    ctx.font = `700 ${d.label.length > 14 ? 9.5 : 10.5}px 'Inter', sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
-    ctx.lineWidth = 2.8;
-    ctx.strokeText(d.label, 0, 2);
-    ctx.fillStyle = "#1e1b4b";
-    ctx.fillText(d.label, 0, 2);
+    // 7. Skill text cleanly suspended inside the water sphere
+    if (!d.isMicro && d.lines && d.lines.length) {
+      ctx.font = `700 ${d.fontSize}px 'Inter', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+      ctx.lineWidth = 1.9;
+
+      if (d.lines.length === 1) {
+        ctx.strokeText(d.lines[0], 0, 0.5);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillText(d.lines[0], 0, 0.5);
+      } else {
+        const lineGap = d.fontSize + 2;
+        d.lines.forEach((ln, idx) => {
+          const ly = (idx - (d.lines.length - 1) / 2) * lineGap;
+          ctx.strokeText(ln, 0, ly);
+          ctx.fillStyle = "#0f172a";
+          ctx.fillText(ln, 0, ly);
+        });
+      }
+    }
 
     ctx.restore();
   }
@@ -494,7 +623,7 @@
       drawButterfly(b, tick);
     }
 
-    // Falling 3D sunlight-glistening skill droplets
+    // Falling 3D sunlight-glistening circular skill droplets
     for (let i = skillDroplets.length - 1; i >= 0; i--) {
       const d = skillDroplets[i];
       d.swayPhase += 0.05;
@@ -502,7 +631,7 @@
       d.x += d.vx + Math.sin(d.swayPhase) * 0.22;
       d.y += d.vy;
       drawDroplet(d, tick);
-      if (d.y - d.topH > viewH + 40) skillDroplets.splice(i, 1);
+      if (d.y - d.r > viewH + 40) skillDroplets.splice(i, 1);
     }
 
     requestAnimationFrame(animateFx);
