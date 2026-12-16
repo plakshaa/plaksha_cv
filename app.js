@@ -991,139 +991,149 @@
     return isBookSpreadMode() ? Math.floor(clamped / 2) : clamped;
   }
 
+  function buildWhiteFairyOverlay(trailD, stars = []) {
+    const sparkleMarkup = stars
+      .map(
+        ([x, y, s, delay]) => `
+        <g class="jbook-sparkle" style="--sp-delay:${delay}s; transform-origin:${x}px ${y}px;">
+          <path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z" fill="#ffffff" />
+          <circle cx="${x + s * 1.35}" cy="${y - s * 0.9}" r="1.4" fill="#ffffff" opacity="0.9" />
+          <circle cx="${x - s * 1.25}" cy="${y + s * 1.05}" r="1.1" fill="#f8fafc" opacity="0.85" />
+        </g>`
+      )
+      .join("");
+
+    return `
+      <path class="jbook-fairy-aura" d="${trailD}" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.62" />
+      <path class="jbook-fairy-trail" d="${trailD}" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+      <path class="jbook-fairy-echo" d="${trailD}" stroke="#f8fafc" stroke-width="1.3" stroke-linecap="round" opacity="0.95" />
+      ${sparkleMarkup}`;
+  }
+
   function getPageThemeArt(theme) {
     switch (theme) {
       case "theme-code":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <g opacity="0.28">
-              <rect x="276" y="18" width="222" height="128" rx="14" fill="#1e1b4b" />
-              <circle cx="294" cy="34" r="4" fill="#fb7185" />
-              <circle cx="307" cy="34" r="4" fill="#fbbf24" />
-              <circle cx="320" cy="34" r="4" fill="#34d399" />
-              <rect x="292" y="50" width="94" height="8" rx="4" fill="#818cf8" />
-              <rect x="304" y="66" width="142" height="7" rx="3.5" fill="#38bdf8" />
-              <rect x="304" y="81" width="118" height="7" rx="3.5" fill="#c084fc" />
-              <rect x="292" y="96" width="160" height="7" rx="3.5" fill="#34d399" />
-              <rect x="292" y="112" width="84" height="7" rx="3.5" fill="#f472b6" />
-            </g>
-            <g opacity="0.24">
-              <rect x="24" y="294" width="236" height="142" rx="14" fill="#172554" />
-              <circle cx="42" cy="310" r="4" fill="#fb7185" />
-              <circle cx="55" cy="310" r="4" fill="#fbbf24" />
-              <circle cx="68" cy="310" r="4" fill="#34d399" />
-              <rect x="40" y="328" width="128" height="7" rx="3.5" fill="#60a5fa" />
-              <rect x="54" y="344" width="164" height="7" rx="3.5" fill="#a78bfa" />
-              <rect x="54" y="360" width="112" height="7" rx="3.5" fill="#2dd4bf" />
-              <rect x="40" y="376" width="146" height="7" rx="3.5" fill="#fb923c" />
-              <rect x="40" y="392" width="90" height="7" rx="3.5" fill="#c4b5fd" />
-            </g>
-            <g opacity="0.22" font-family="monospace" font-weight="700" fill="#3730a3">
-              <text x="330" y="338" font-size="38">{ MERN }</text>
-              <text x="312" y="388" font-size="22">&lt;UI modular /&gt;</text>
-              <text x="348" y="422" font-size="16">JWT + REST API</text>
-            </g>
-          </svg>`;
-      case "theme-staircase":
-        return `
-          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <path d="M56 444 L148 444 L148 392 L226 392 L226 340 L304 340 L304 286 L382 286 L382 232 L498 232 L498 444 Z" fill="#e0e7ff" opacity="0.62" />
-            <path d="M56 444 H148 V392 H226 V340 H304 V286 H382 V232 H498" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" opacity="0.34" />
-            <circle cx="445" cy="146" r="46" fill="#6366f1" opacity="0.14" />
-            <circle cx="445" cy="146" r="24" fill="#38bdf8" opacity="0.22" />
-            <g opacity="0.46" fill="#312e81">
-              <circle cx="110" cy="368" r="10" />
-              <path d="M98 416 L104 382 H116 L122 416 L116 442 H102 Z" />
-            </g>
-            <g opacity="0.48" fill="#4f46e5">
-              <circle cx="182" cy="316" r="10" />
-              <path d="M170 364 L176 330 H188 L194 364 L189 390 H173 Z" />
-              <path d="M188 338 L222 320" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" />
-            </g>
-            <g opacity="0.5" fill="#7c3aed">
-              <circle cx="256" cy="262" r="10.5" />
-              <path d="M244 312 L250 276 H262 L268 312 L262 338 H248 Z" />
-              <path d="M248 286 L222 320" stroke="#7c3aed" stroke-width="5" stroke-linecap="round" />
-            </g>
-            <g opacity="0.52" fill="#0284c7">
-              <circle cx="338" cy="208" r="10.5" />
-              <path d="M326 258 L332 222 H344 L350 258 L345 284 H329 Z" />
-              <path d="M344 232 L366 206" stroke="#0284c7" stroke-width="5" stroke-linecap="round" />
-            </g>
-            <g opacity="0.58">
-              <circle cx="445" cy="148" r="12" fill="#1e1b4b" />
-              <rect x="436" y="144" width="8" height="6" rx="1.5" stroke="#e0f2fe" stroke-width="1.4" fill="none" />
-              <rect x="446" y="144" width="8" height="6" rx="1.5" stroke="#e0f2fe" stroke-width="1.4" fill="none" />
-              <path d="M431 204 L437 164 H453 L459 204 L452 230 H436 Z" fill="#4f46e5" />
-            </g>
+            <rect x="292" y="16" width="212" height="118" rx="16" fill="#ffffff" opacity="0.72" />
+            <rect x="292" y="16" width="212" height="118" rx="16" stroke="#ffffff" stroke-width="1.5" opacity="0.95" />
+            <rect x="18" y="314" width="224" height="128" rx="16" fill="#fafafd" opacity="0.76" />
+            <rect x="18" y="314" width="224" height="128" rx="16" stroke="#ffffff" stroke-width="1.5" opacity="0.95" />
+            <path d="M0 390 Q180 340 340 388 T520 350 L520 460 L0 460 Z" fill="#ffffff" opacity="0.52" />
+            ${buildWhiteFairyOverlay(
+              "M28 424 C118 356, 208 408, 304 318 C382 246, 444 134, 492 38",
+              [
+                [124, 376, 6.5, 0.2],
+                [318, 304, 8, 1.1],
+                [424, 152, 7, 1.9],
+                [482, 52, 9, 0.6],
+                [456, 412, 6, 2.3],
+              ]
+            )}
           </svg>`;
       case "theme-uiux":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <ellipse cx="430" cy="82" rx="92" ry="64" fill="#fb7185" opacity="0.22" />
-            <ellipse cx="94" cy="378" rx="96" ry="58" fill="#38bdf8" opacity="0.22" />
-            <ellipse cx="420" cy="368" rx="108" ry="66" fill="#facc15" opacity="0.2" />
-            <ellipse cx="268" cy="240" rx="124" ry="74" fill="#a78bfa" opacity="0.16" />
-            <path d="M24 388 C128 290, 212 436, 336 330 C414 264, 466 196, 502 126" stroke="#ec4899" stroke-width="3" stroke-dasharray="7 5" opacity="0.45" />
-            <rect x="331" y="325" width="10" height="10" rx="2" fill="#ffffff" stroke="#db2777" stroke-width="2.2" opacity="0.7" />
-            <rect x="148" y="346" width="10" height="10" rx="2" fill="#ffffff" stroke="#4f46e5" stroke-width="2.2" opacity="0.7" />
-            <g transform="translate(342, 32)" opacity="0.62">
-              <rect x="0" y="0" width="146" height="44" rx="22" fill="#ffffff" stroke="#c7d2fe" stroke-width="1.5" />
-              <circle cx="26" cy="22" r="11" fill="#fb923c" />
-              <circle cx="56" cy="22" r="11" fill="#ec4899" />
-              <circle cx="86" cy="22" r="11" fill="#6366f1" />
-              <circle cx="116" cy="22" r="11" fill="#38bdf8" />
-            </g>
-            <g opacity="0.34" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 4">
-              <rect x="316" y="294" width="164" height="122" rx="10" />
-            </g>
+            <path d="M-20 120 Q160 36 330 112 T540 68 L540 0 L-20 0 Z" fill="#ffffff" opacity="0.78" />
+            <path d="M-20 382 Q150 318 324 388 T540 332 L540 460 L-20 460 Z" fill="#fcfcff" opacity="0.82" />
+            <ellipse cx="430" cy="96" rx="88" ry="62" fill="#ffffff" opacity="0.62" />
+            <ellipse cx="86" cy="364" rx="96" ry="56" fill="#fafafd" opacity="0.68" />
+            ${buildWhiteFairyOverlay(
+              "M18 378 C126 276, 224 416, 336 292 C412 208, 456 124, 504 54",
+              [
+                [76, 344, 7, 0.4],
+                [214, 348, 6, 1.5],
+                [348, 276, 8.5, 0.9],
+                [454, 108, 7.5, 2.1],
+                [486, 404, 5.5, 1.2],
+              ]
+            )}
+          </svg>`;
+      case "theme-staircase":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <path d="M0 444 L126 444 L126 392 L222 392 L222 340 L318 340 L318 288 L416 288 L416 236 L520 236 L520 460 L0 460 Z" fill="#ffffff" opacity="0.74" />
+            <path d="M0 444 H126 V392 H222 V340 H318 V288 H416 V236 H520" stroke="#ffffff" stroke-width="2.2" opacity="0.98" />
+            <circle cx="446" cy="96" r="54" fill="#ffffff" opacity="0.65" />
+            ${buildWhiteFairyOverlay(
+              "M24 422 Q156 396 244 316 T488 74",
+              [
+                [142, 378, 6.5, 0.3],
+                [256, 302, 8, 1.4],
+                [372, 198, 7, 0.8],
+                [476, 88, 9, 1.9],
+                [56, 62, 6, 2.4],
+              ]
+            )}
           </svg>`;
       case "theme-research":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <path d="M18 370 Q42 328 66 370 T114 370 T162 340 T210 370 T258 314 T306 370 T354 336 T402 370 T450 352 T502 370" stroke="#0284c7" stroke-width="3" opacity="0.32" />
-            <path d="M18 392 Q54 366 90 392 T162 392 T234 358 T306 392 T378 364 T450 392 T502 380" stroke="#6366f1" stroke-width="2.2" opacity="0.26" />
-            <g opacity="0.3" stroke="#0284c7" stroke-width="1.8">
-              <circle cx="384" cy="96" r="12" fill="#e0f2fe" />
-              <circle cx="446" cy="68" r="10" fill="#ede9fe" />
-              <circle cx="456" cy="138" r="14" fill="#e0f2fe" />
-              <line x1="395" y1="91" x2="436" y2="72" />
-              <line x1="394" y1="104" x2="444" y2="132" />
-              <line x1="448" y1="78" x2="454" y2="124" />
-            </g>
+            <path d="M0 374 Q90 330 180 372 T360 358 T520 374 L520 460 L0 460 Z" fill="#ffffff" opacity="0.72" />
+            <circle cx="436" cy="88" r="68" stroke="#ffffff" stroke-width="1.6" opacity="0.9" />
+            <circle cx="436" cy="88" r="42" fill="#ffffff" opacity="0.62" />
+            <circle cx="72" cy="92" r="48" fill="#fcfcff" opacity="0.54" />
+            ${buildWhiteFairyOverlay(
+              "M20 74 Q146 28 242 98 T484 72",
+              [
+                [64, 62, 6, 0.5],
+                [246, 102, 8, 1.3],
+                [394, 72, 7.5, 0.2],
+                [474, 412, 8.5, 1.8],
+                [112, 396, 6.5, 2.2],
+              ]
+            )}
           </svg>`;
       case "theme-empathy":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <circle cx="395" cy="128" r="72" fill="#f9a8d4" opacity="0.2" />
-            <circle cx="438" cy="158" r="64" fill="#c7d2fe" opacity="0.24" />
-            <circle cx="118" cy="356" r="82" fill="#e0e7ff" opacity="0.26" />
-            <g opacity="0.3" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="5 5">
-              <line x1="260" y1="300" x2="490" y2="300" />
-              <line x1="375" y1="210" x2="375" y2="430" />
-            </g>
+            <circle cx="412" cy="112" r="88" fill="#ffffff" opacity="0.72" />
+            <circle cx="456" cy="148" r="68" fill="#fafafe" opacity="0.76" />
+            <circle cx="96" cy="378" r="94" fill="#ffffff" opacity="0.74" />
+            ${buildWhiteFairyOverlay(
+              "M34 402 C108 326, 214 384, 304 294 C394 204, 418 112, 492 52",
+              [
+                [84, 368, 7, 0.7],
+                [298, 298, 8, 1.6],
+                [412, 118, 8.5, 0.3],
+                [482, 62, 6.5, 2.0],
+                [444, 410, 6, 1.1],
+              ]
+            )}
           </svg>`;
       case "theme-keepsake":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <path d="M36 330 Q260 368 484 330 L484 446 L36 446 Z" fill="#eef2ff" opacity="0.6" />
-            <path d="M44 338 Q260 374 476 338" stroke="#4f46e5" stroke-width="2" stroke-dasharray="6 6" opacity="0.38" />
-            <circle cx="432" cy="108" r="34" fill="#818cf8" opacity="0.16" />
-            <path d="M432 86 L436 102 L452 106 L436 110 L432 126 L428 110 L412 106 L428 102 Z" fill="#f59e0b" opacity="0.45" />
+            <path d="M24 334 Q260 374 496 334 L496 446 L24 446 Z" fill="#ffffff" opacity="0.78" />
+            <path d="M36 342 Q260 380 484 342" stroke="#ffffff" stroke-width="2" opacity="0.98" />
+            <circle cx="446" cy="88" r="46" fill="#ffffff" opacity="0.68" />
+            ${buildWhiteFairyOverlay(
+              "M38 112 Q186 36 286 92 T492 48",
+              [
+                [52, 102, 7.5, 0.4],
+                [278, 92, 6.5, 1.2],
+                [448, 88, 9, 0.8],
+                [462, 396, 8, 1.7],
+                [72, 404, 6.5, 2.3],
+              ]
+            )}
           </svg>`;
       default:
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <ellipse cx="260" cy="230" rx="228" ry="188" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="5 8" opacity="0.22" />
-            <path d="M46 72 L94 46 L146 68 L178 32" stroke="#4f46e5" stroke-width="1.2" opacity="0.25" />
-            <circle cx="46" cy="72" r="3.5" fill="#38bdf8" opacity="0.55" />
-            <circle cx="94" cy="46" r="4" fill="#818cf8" opacity="0.6" />
-            <circle cx="146" cy="68" r="3" fill="#ec4899" opacity="0.55" />
-            <circle cx="178" cy="32" r="4.5" fill="#f59e0b" opacity="0.6" />
-            <circle cx="468" cy="62" r="4" fill="#38bdf8" opacity="0.55" />
-            <circle cx="444" cy="44" r="2.5" fill="#6366f1" opacity="0.5" />
-            <path d="M472 396 L475 406 L485 409 L475 412 L472 422 L469 412 L459 409 L469 406 Z" fill="#6366f1" opacity="0.45" />
-            <path d="M48 404 L50 411 L57 413 L50 415 L48 422 L46 415 L39 413 L46 411 Z" fill="#38bdf8" opacity="0.5" />
+            <path d="M-20 82 Q160 22 330 88 T540 46 L540 0 L-20 0 Z" fill="#ffffff" opacity="0.74" />
+            <path d="M-20 402 Q180 342 360 398 T540 356 L540 460 L-20 460 Z" fill="#ffffff" opacity="0.76" />
+            <ellipse cx="448" cy="396" rx="82" ry="52" fill="#fafafd" opacity="0.7" />
+            ${buildWhiteFairyOverlay(
+              "M22 418 C142 346, 232 416, 338 352 C424 300, 444 134, 494 42",
+              [
+                [44, 64, 7.5, 0.2],
+                [188, 42, 6, 1.4],
+                [472, 64, 8.5, 0.9],
+                [468, 408, 8, 1.8],
+                [56, 404, 7, 2.2],
+              ]
+            )}
           </svg>`;
     }
   }
@@ -1181,8 +1191,8 @@
             </div>
             <div class="jbook-endpaper">
               <div class="jbook-endpaper-crest" aria-hidden="true">&#10022;</div>
-              <h3 class="jny-page-headline">Every page leads to the next build.</h3>
-              <p class="jny-page-summary">Explore my full Figma case files, FigJam boards, GitHub repositories, or fold the cover shut whenever you're ready.</p>
+              <h3 class="jny-page-headline">Ready for your next product or engineering team.</h3>
+              <p class="jny-page-summary">Explore my live Figma files, GitHub builds, or fold the journal closed.</p>
               <div class="jbook-endpaper-links">
                 <a class="jny-page-ext-chip" href="https://www.figma.com/@designershefi" target="_blank" rel="noopener noreferrer">Figma &#8599;</a>
                 <a class="jny-page-ext-chip" href="https://www.linkedin.com/in/plaksha" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
@@ -1221,32 +1231,49 @@
         </div>`;
     }
 
+    const pointsList = p.points || p.highlights || [];
+    const toolsList = p.tools || [];
+
     return `
       <div ${idAttr} class="jbook-page ${sideCls} ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${pageIdx}">
         <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
         <div class="jbook-page-inner">
           <div class="jny-page-top">
-            <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
+            <span class="jny-page-num">PAGE ${escapeHtml(p.code)} · ${escapeHtml(p.label)}</span>
             <span class="jny-page-date">${escapeHtml(p.dateTag || "")}</span>
           </div>
-          <div class="jny-page-eyebrow">${escapeHtml(p.label)} · ${escapeHtml(p.org)}</div>
-          <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
-          <p class="jny-page-summary">${escapeHtml(p.summary)}</p>
+
+          <div class="jny-page-header-block">
+            <div class="jny-page-eyebrow">${escapeHtml(p.org)}</div>
+            <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
+          </div>
+
+          <div class="jny-sec-block">
+            <div class="jny-sec-kicker">EXPERIENCE</div>
+            <ul class="jny-page-bullets">
+              ${pointsList.slice(0, 2).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+            </ul>
+          </div>
 
           ${
-            p.metrics && p.metrics.length
-              ? `<div class="jny-page-metrics">
-                  ${p.metrics
-                    .slice(0, 3)
-                    .map((m) => `<div class="jny-pm-cell"><strong>${escapeHtml(m.v)}</strong><span>${escapeHtml(m.k)}</span></div>`)
-                    .join("")}
+            p.learned
+              ? `<div class="jny-learned-box">
+                  <span class="jny-sec-kicker">WHAT I LEARNED</span>
+                  <p>${escapeHtml(p.learned)}</p>
                 </div>`
               : ""
           }
 
-          <ul class="jny-page-bullets">
-            ${(p.highlights || []).slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
-          </ul>
+          ${
+            toolsList.length
+              ? `<div class="jny-sec-block">
+                  <div class="jny-sec-kicker">TOOLS USED</div>
+                  <div class="jny-tools-wrap">
+                    ${toolsList.slice(0, 6).map((t) => `<span class="jny-tool-chip">${escapeHtml(t)}</span>`).join("")}
+                  </div>
+                </div>`
+              : ""
+          }
 
           <div class="jny-page-foot">
             <button class="jny-page-open-btn" type="button" data-open-reader="${pageIdx}">Open page &#8599;</button>
@@ -1658,10 +1685,10 @@
     const secs = p.hasVideo
       ? [{ id: "r-sec-01", num: "01", label: "Property of Plaksha" }]
       : [
-          { id: "r-sec-01", num: "01", label: "Overview" },
-          { id: "r-sec-02", num: "02", label: p.isVault ? "Artifacts & Figma" : "Storyline & Highlights" },
-          { id: "r-sec-03", num: "03", label: p.processSteps ? "Creation Process" : p.isVault ? "Credentials" : "Impact Metrics" },
-          { id: "r-sec-04", num: "04", label: "Links & Notes" },
+          { id: "r-sec-01", num: "01", label: "Role & Takeaway" },
+          { id: "r-sec-02", num: "02", label: "Experience" },
+          { id: "r-sec-03", num: "03", label: p.isVault ? "Credentials" : "Learned & Tools" },
+          { id: "r-sec-04", num: "04", label: "Links" },
         ];
 
     jnyReaderToc.innerHTML = secs
@@ -1679,6 +1706,9 @@
       .join("");
     jnyMobileTocLabel.textContent = `${secs[0].num} · ${secs[0].label}`;
     updateMobileRing(0);
+
+    const pointsList = p.points || p.highlights || [];
+    const toolsList = p.tools || [];
 
     const vaultExtras = p.isVault
       ? `<div class="jny-reader-vault-grid">
@@ -1705,7 +1735,22 @@
           </div>
         </div>`
       : `<div id="r-sec-03" data-reader-sec="2" class="jny-r-block">
-          <div class="jny-r-sec-label">03 · ${p.processSteps ? "HOW IT WAS DESIGNED &amp; IMPACT" : "OUTCOMES &amp; METRICS"}</div>
+          <div class="jny-r-sec-label">03 · WHAT I LEARNED &amp; TOOLS</div>
+          ${
+            p.learned
+              ? `<div class="jny-learned-box is-reader">
+                  <span class="jny-sec-kicker">KEY LEARNING</span>
+                  <p>${escapeHtml(p.learned)}</p>
+                </div>`
+              : ""
+          }
+          ${
+            toolsList.length
+              ? `<div class="jny-tools-wrap is-reader" style="margin-bottom:${p.processSteps ? "14px" : "0"};">
+                  ${toolsList.map((t) => `<span class="jny-tool-chip">${escapeHtml(t)}</span>`).join("")}
+                </div>`
+              : ""
+          }
           ${
             p.processSteps
               ? `<div class="jny-r-process">
@@ -1722,11 +1767,6 @@
                 </div>`
               : ""
           }
-          <div class="jny-r-metrics">
-            ${(p.metrics || [])
-              .map((m) => `<div class="jny-r-metric"><strong>${escapeHtml(m.v)}</strong><span>${escapeHtml(m.k)}</span></div>`)
-              .join("")}
-          </div>
         </div>`;
 
     jnyReaderPaper.innerHTML = p.hasVideo
@@ -1747,13 +1787,12 @@
         </div>
         <h2 id="jnyReaderTitle" class="jny-r-title">${escapeHtml(p.headline)}</h2>
         <div class="jny-r-org">${escapeHtml(p.org)}</div>
-        <p class="jny-r-summary">${escapeHtml(p.summary)}</p>
       </div>
 
       <div id="r-sec-02" data-reader-sec="1" class="jny-r-block">
-        <div class="jny-r-sec-label">02 · ${p.isVault ? "ARTIFACTS INDEX" : "KEY HIGHLIGHTS"}</div>
+        <div class="jny-r-sec-label">02 · EXPERIENCE</div>
         <ul class="jny-r-bullets">
-          ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+          ${pointsList.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
         </ul>
       </div>
 
