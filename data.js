@@ -562,7 +562,6 @@ window.PORTFOLIO_DATA = {
         learned: "A founder's discipline comes from scoping tightly around budget constraints and real community trust.",
         tools: ["Strategic Planning", "Budgeting", "Grant Research", "Figma", "Brand Strategy"],
         links: [],
-        modalId: "exp-nat",
       },
       {
         id: "community-ieee",
