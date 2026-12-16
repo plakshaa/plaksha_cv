@@ -560,19 +560,65 @@
   }
   window.addEventListener("scroll", onScrollUpdate, { passive: true });
 
-  // ==================== TACTILE STAMP ENTRY RITUAL ====================
+  // ==================== MERRY CHRISTMAS ENTRANCE & FONT STAMPS ====================
   const entryOverlay = document.getElementById("entryOverlay");
   const entrySwatchBtn = document.getElementById("entrySwatchBtn");
+  const stampTargetBox = document.getElementById("stampTargetBox");
   const stampPrint = document.getElementById("stampPrint");
   const stampHint = document.getElementById("stampHint");
   const floatingNav = document.getElementById("floatingNav");
+  const xmasSnowLayer = document.getElementById("xmasSnowLayer");
+  const xmasFontChoices = document.getElementById("xmasFontChoices");
 
+  if (xmasSnowLayer && xmasSnowLayer.childElementCount === 0) {
+    xmasSnowLayer.innerHTML = Array.from({ length: 34 }, (_, idx) => {
+      const left = ((idx * 29 + 7) % 98).toFixed(1);
+      const size = (2.5 + (idx % 4) * 1.4).toFixed(1);
+      const dur = (6 + (idx % 5) * 1.8).toFixed(1);
+      const delay = (-(idx * 0.43) % 8).toFixed(2);
+      const drift = ((idx % 2 === 0 ? 1 : -1) * (16 + (idx % 4) * 9)).toFixed(0);
+      return `<span class="xmas-flake" style="left:${left}%; width:${size}px; height:${size}px; --drift-x:${drift}px; animation-duration:${dur}s; animation-delay:${delay}s;"></span>`;
+    }).join("");
+  }
+
+  let selectedXmasFont = "script";
   let entryStamped = false;
+
+  function applySelectedXmasFont(fontKey) {
+    selectedXmasFont = fontKey || "script";
+    const text = selectedXmasFont === "postal" ? "MERRY CHRISTMAS" : "Merry Christmas";
+    if (stampTargetBox) {
+      stampTargetBox.className = `xmas-stamp-pad font-${selectedXmasFont}`;
+      stampTargetBox.classList.remove("is-switching");
+      void stampTargetBox.offsetWidth;
+      stampTargetBox.classList.add("is-switching");
+    }
+    if (stampHint) stampHint.textContent = text;
+    const wordsEl = stampPrint ? stampPrint.querySelector(".xmas-stamped-words") : null;
+    if (wordsEl) wordsEl.textContent = text;
+
+    if (xmasFontChoices) {
+      xmasFontChoices.querySelectorAll("[data-xmas-font]").forEach((btn) => {
+        btn.classList.toggle("is-selected", btn.getAttribute("data-xmas-font") === selectedXmasFont);
+      });
+    }
+  }
+
+  if (xmasFontChoices) {
+    xmasFontChoices.querySelectorAll("[data-xmas-font]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (entryStamped) return;
+        applySelectedXmasFont(btn.getAttribute("data-xmas-font"));
+      });
+    });
+  }
+
   entrySwatchBtn.addEventListener("click", () => {
     if (entryStamped) return;
     entryStamped = true;
     stampHint.classList.add("hidden");
     stampPrint.classList.remove("hidden");
+    showToast("Merry Christmas! Welcome to plaksha.cv");
 
     const r = entrySwatchBtn.getBoundingClientRect();
     spawnSkillBills(r.left + r.width / 2, r.top + r.height / 2, 34);
@@ -580,17 +626,18 @@
     setTimeout(() => {
       entryOverlay.classList.add("stamped-exit");
       floatingNav.classList.remove("hidden");
-    }, 450);
+    }, 520);
 
     setTimeout(() => {
       entryOverlay.classList.add("hidden");
-    }, 1050);
+    }, 1120);
   });
 
   function replayEntry() {
     entryStamped = false;
     stampHint.classList.remove("hidden");
     stampPrint.classList.add("hidden");
+    applySelectedXmasFont(selectedXmasFont);
     entryOverlay.classList.remove("hidden", "stamped-exit");
     floatingNav.classList.add("hidden");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -748,12 +795,21 @@
     bindCaseTriggers(archiveGrid);
   }
 
-  // ==================== IN-PLACE BOUND JOURNAL & THEMED FLOWING PAGES ====================
+  // ==================== IN-PLACE 3D BOUND JOURNAL BOOK & FLIP READER ====================
   const journalClosed = document.getElementById("journalClosed");
   const journalOpen = document.getElementById("journalOpen");
-  const jnyPageViewport = document.getElementById("jnyPageViewport");
-  const jnyChaptersList = document.getElementById("jnyChaptersList");
+  const jnyFilterTabs = document.getElementById("jnyFilterTabs");
   const jnyPageReadout = document.getElementById("jnyPageReadout");
+  const jbookStage = document.getElementById("jbookStage");
+  const jbookSpread = document.getElementById("jbookSpread");
+  const jbookLeftPage = document.getElementById("jbookLeftPage");
+  const jbookRightPage = document.getElementById("jbookRightPage");
+  const jbookTurnLeaf = document.getElementById("jbookTurnLeaf");
+  const jbookLeafFront = document.getElementById("jbookLeafFront");
+  const jbookLeafBack = document.getElementById("jbookLeafBack");
+  const jnyRailPrevBtn = document.getElementById("jnyRailPrevBtn");
+  const jnyRailNextBtn = document.getElementById("jnyRailNextBtn");
+
   const jnyPageReader = document.getElementById("jnyPageReader");
   const jnyReaderBackdrop = document.getElementById("jnyReaderBackdrop");
   const jnyReaderSheet = document.getElementById("jnyReaderSheet");
@@ -767,15 +823,14 @@
   const jnyMobileTocLabel = document.getElementById("jnyMobileTocLabel");
   const jnyMobileRingFg = document.getElementById("jnyMobileRingFg");
 
+  let activeBookPos = 0; // Spread index (0..3) on Desktop, single page index (0..6) on Mobile
   let activePageIndex = 0;
-  let railTargetX = 0;
-  let railAnimId = null;
-  let railPrevX = 0;
-  let railVelocity = 0;
   let suppressCardClick = false;
   let readerOpenIndex = 0;
   let readerClosing = false;
   let journalSoundEnabled = false;
+  let turnAnimTimer = null;
+  let isTurningLeaf = false;
 
   const THEME_CLASSES = [
     "theme-intro",
@@ -789,6 +844,22 @@
 
   function getJournalPages() {
     return (DATA.journalWorld && DATA.journalWorld.pages) || [];
+  }
+
+  function isBookSpreadMode() {
+    return window.innerWidth > 900;
+  }
+
+  function getMaxBookPos() {
+    const total = getJournalPages().length;
+    if (!total) return 0;
+    return isBookSpreadMode() ? Math.floor((total - 1) / 2) : total - 1;
+  }
+
+  function posForPageIdx(pageIdx) {
+    const pages = getJournalPages();
+    const clamped = Math.max(0, Math.min(pageIdx, Math.max(0, pages.length - 1)));
+    return isBookSpreadMode() ? Math.floor(clamped / 2) : clamped;
   }
 
   function getPageThemeArt(theme) {
@@ -827,10 +898,8 @@
       case "theme-staircase":
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Rising Community Staircase from Lower-Left toward Summit Cosmos Star -->
             <path d="M56 444 L148 444 L148 392 L226 392 L226 340 L304 340 L304 286 L382 286 L382 232 L498 232 L498 444 Z" fill="#e0e7ff" opacity="0.62" />
             <path d="M56 444 H148 V392 H226 V340 H304 V286 H382 V232 H498" stroke="#4f46e5" stroke-width="3" stroke-linecap="round" opacity="0.34" />
-            <!-- Cosmos summit starlight halo -->
             <circle cx="445" cy="146" r="46" fill="#6366f1" opacity="0.14" />
             <circle cx="445" cy="146" r="24" fill="#38bdf8" opacity="0.22" />
             <g opacity="0.46" fill="#312e81">
@@ -916,7 +985,6 @@
       default:
         return `
           <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
-            <!-- Swan White Flyleaf · Cosmos Constellations & Starlight Orbit -->
             <ellipse cx="260" cy="230" rx="228" ry="188" stroke="#6366f1" stroke-width="1.2" stroke-dasharray="5 8" opacity="0.22" />
             <path d="M46 72 L94 46 L146 68 L178 32" stroke="#4f46e5" stroke-width="1.2" opacity="0.25" />
             <circle cx="46" cy="72" r="3.5" fill="#38bdf8" opacity="0.55" />
@@ -931,13 +999,17 @@
     }
   }
 
-  function buildIntroMediaHtml(isReader) {
+  function buildIntroMediaHtml(isReader, { isLeafClone = false } = {}) {
     const JW = DATA.journalWorld;
     if (!JW) return "";
     const soundLabel = journalSoundEnabled ? "Sound: On" : "Sound: Off";
     return `
       <div class="jpage-video-box ${isReader ? "is-reader" : ""}">
-        <video ${isReader ? "" : 'id="journalVideo" '}class="jpage-video-el" src="${escapeHtml(JW.videoSrc)}" autoplay loop ${journalSoundEnabled ? "" : "muted "}playsinline preload="metadata"></video>
+        ${
+          isLeafClone
+            ? `<div style="color:#eef2ff; font-family:var(--font-mono); font-size:0.8rem; opacity:0.7;">Turning Flyleaf &#10022;</div>`
+            : `<video ${isReader ? "" : 'id="journalVideo" '}class="jpage-video-el" src="${escapeHtml(JW.videoSrc)}" autoplay loop ${journalSoundEnabled ? "" : "muted "}playsinline preload="metadata"></video>`
+        }
         <span class="jpage-video-badge">
           <svg viewBox="0 0 44 18" width="16" height="7" fill="none" aria-hidden="true"><rect x="1" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/><path d="M17 7 C19.5 5.5 24.5 5.5 27 7" stroke="currentColor" stroke-width="2"/><rect x="27" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/></svg>
           Clear Specs · Plaksha
@@ -965,225 +1037,480 @@
     });
   }
 
-  function syncActivePageUi(pageIdx) {
+  function renderBookPageHtml(pageIdx, side, { isLeafClone = false, cornerDir = 0 } = {}) {
     const pages = getJournalPages();
-    if (!pages.length) return;
-    const idx = Math.max(0, Math.min(pageIdx, pages.length - 1));
-    activePageIndex = idx;
-    if (jnyPageReadout) jnyPageReadout.textContent = `Page ${pages[idx].code} / 0${pages.length}`;
+    const sideCls = side === "left" ? "is-left-page" : "is-right-page";
 
-    document.querySelectorAll(".jny-filter-tab").forEach((tab, tIdx) => {
-      const match = tIdx === idx;
-      tab.classList.toggle("is-active", match);
-      tab.setAttribute("aria-selected", match ? "true" : "false");
+    if (pageIdx >= pages.length) {
+      return `
+        <div class="jbook-page ${sideCls} theme-intro">
+          <div class="jny-page-art" aria-hidden="true">${getPageThemeArt("theme-intro")}</div>
+          <div class="jbook-page-inner">
+            <div class="jny-page-top">
+              <span class="jny-page-num">ENDPAPER</span>
+              ${cornerDir < 0 ? `<button class="jbook-corner-btn" type="button" data-turn-dir="-1">&larr; Back</button>` : ""}
+            </div>
+            <div class="jbook-endpaper">
+              <div class="jbook-endpaper-crest" aria-hidden="true">&#10022;</div>
+              <h3 class="jny-page-headline">Every page leads to the next build.</h3>
+              <p class="jny-page-summary">Explore my full Figma case files, FigJam boards, GitHub repositories, or fold the cover shut whenever you're ready.</p>
+              <div class="jbook-endpaper-links">
+                <a class="jny-page-ext-chip" href="https://www.figma.com/@designershefi" target="_blank" rel="noopener noreferrer">Figma &#8599;</a>
+                <a class="jny-page-ext-chip" href="https://www.linkedin.com/in/plaksha" target="_blank" rel="noopener noreferrer">LinkedIn &#8599;</a>
+                <a class="jny-page-ext-chip" href="https://github.com/plakshaa" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+                <a class="jny-page-ext-chip" href="mailto:learnwithplaksha@gmail.com">Email &#8599;</a>
+              </div>
+              <button class="jbook-close-btn" type="button" data-close-book>Fold &amp; Close Journal &#10022;</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    const p = pages[pageIdx];
+    const idAttr = isLeafClone ? "" : `id="jny-chapter-${escapeHtml(p.id)}"`;
+    const cornerHtml =
+      cornerDir > 0
+        ? `<button class="jbook-corner-btn" type="button" data-turn-dir="1">Turn &rarr;</button>`
+        : cornerDir < 0
+        ? `<button class="jbook-corner-btn" type="button" data-turn-dir="-1">&larr; Back</button>`
+        : "";
+
+    if (p.hasVideo) {
+      return `
+        <div ${idAttr} class="jbook-page ${sideCls} is-intro-card ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${pageIdx}">
+          <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
+          <div class="jbook-page-inner is-intro-inner">
+            <div class="jny-page-top">
+              <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button class="jny-page-open-btn" type="button" data-open-reader="${pageIdx}">Open page &#8599;</button>
+                ${cornerHtml}
+              </div>
+            </div>
+            ${buildIntroMediaHtml(false, { isLeafClone })}
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div ${idAttr} class="jbook-page ${sideCls} ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${pageIdx}">
+        <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
+        <div class="jbook-page-inner">
+          <div class="jny-page-top">
+            <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
+            <span class="jny-page-date">${escapeHtml(p.dateTag || "")}</span>
+          </div>
+          <div class="jny-page-eyebrow">${escapeHtml(p.label)} · ${escapeHtml(p.org)}</div>
+          <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
+          <p class="jny-page-summary">${escapeHtml(p.summary)}</p>
+
+          ${
+            p.metrics && p.metrics.length
+              ? `<div class="jny-page-metrics">
+                  ${p.metrics
+                    .slice(0, 3)
+                    .map((m) => `<div class="jny-pm-cell"><strong>${escapeHtml(m.v)}</strong><span>${escapeHtml(m.k)}</span></div>`)
+                    .join("")}
+                </div>`
+              : ""
+          }
+
+          <ul class="jny-page-bullets">
+            ${(p.highlights || []).slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+          </ul>
+
+          <div class="jny-page-foot">
+            <button class="jny-page-open-btn" type="button" data-open-reader="${pageIdx}">Open page &#8599;</button>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${(p.links || [])
+                .slice(0, 1)
+                .map(
+                  (lk) =>
+                    `<a class="jny-page-ext-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} &#8599;</a>`
+                )
+                .join("")}
+              ${cornerHtml}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function wirePageInteractiveTargets(containerEl) {
+    if (!containerEl) return;
+    wireVideoMuteControls(containerEl);
+
+    containerEl.querySelectorAll("a, button").forEach((el) => {
+      el.addEventListener("click", (e) => e.stopPropagation());
     });
 
-    document.querySelectorAll(".jny-page-card").forEach((card, cIdx) => {
-      card.classList.toggle("is-center-active", cIdx === idx);
+    containerEl.querySelectorAll("[data-open-reader]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-open-reader"));
+        openJournalPageReader(idx, btn.closest(".jbook-page"));
+      });
+    });
+
+    containerEl.querySelectorAll("[data-turn-dir]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dir = Number(btn.getAttribute("data-turn-dir"));
+        turnBookToPos(activeBookPos + dir);
+      });
+    });
+
+    containerEl.querySelectorAll("[data-close-book]").forEach((btn) => {
+      btn.addEventListener("click", closeJournalSpread);
+    });
+
+    containerEl.querySelectorAll(".jbook-page[data-page-idx]").forEach((card) => {
+      card.addEventListener("click", () => {
+        if (suppressCardClick || isTurningLeaf) return;
+        openJournalPageReader(Number(card.getAttribute("data-page-idx")), card);
+      });
     });
   }
 
-  // ==================== SMOOTH CURVED PAGE RAIL PHYSICS (AASHISH METHANI STYLE) ====================
+  function syncActiveBookUi(highlightPageIdx = null) {
+    const pages = getJournalPages();
+    if (!pages.length) return;
+    const spreadMode = isBookSpreadMode();
+    const maxPos = getMaxBookPos();
+    activeBookPos = Math.max(0, Math.min(activeBookPos, maxPos));
+
+    const leftIdx = spreadMode ? activeBookPos * 2 : activeBookPos;
+    const rightIdx = spreadMode ? activeBookPos * 2 + 1 : activeBookPos;
+    activePageIndex = highlightPageIdx !== null ? highlightPageIdx : leftIdx;
+
+    if (jnyPageReadout) {
+      if (spreadMode) {
+        const rightStr = rightIdx < pages.length ? `–${pages[rightIdx].code}` : " + End";
+        jnyPageReadout.textContent = `pp. ${pages[leftIdx].code}${rightStr} / 0${pages.length}`;
+      } else {
+        jnyPageReadout.textContent = `Page ${pages[activeBookPos].code} / 0${pages.length}`;
+      }
+    }
+
+    if (jnyRailPrevBtn) jnyRailPrevBtn.disabled = activeBookPos <= 0;
+    if (jnyRailNextBtn) jnyRailNextBtn.disabled = activeBookPos >= maxPos;
+
+    if (jbookSpread) {
+      const leftDepth = spreadMode ? activeBookPos + 1 : Math.min(4, Math.ceil((activeBookPos + 1) / 2));
+      const rightDepth = spreadMode ? Math.max(0, maxPos - activeBookPos) : Math.max(0, Math.ceil((maxPos - activeBookPos) / 2));
+      jbookSpread.setAttribute("data-left-depth", String(leftDepth));
+      jbookSpread.setAttribute("data-right-depth", String(rightDepth));
+    }
+
+    document.querySelectorAll(".jny-filter-tab").forEach((tab, tIdx) => {
+      const isShown = spreadMode ? tIdx === leftIdx || tIdx === rightIdx : tIdx === activeBookPos;
+      tab.classList.toggle("is-active", isShown);
+      tab.setAttribute("aria-selected", isShown ? "true" : "false");
+    });
+  }
+
+  function renderBookSpreadImmediate(pos, highlightPageIdx = null) {
+    const pages = getJournalPages();
+    if (!pages.length || !jbookRightPage) return;
+    const spreadMode = isBookSpreadMode();
+    const maxPos = getMaxBookPos();
+    activeBookPos = Math.max(0, Math.min(pos, maxPos));
+
+    if (spreadMode) {
+      const leftIdx = activeBookPos * 2;
+      const rightIdx = leftIdx + 1;
+      jbookLeftPage.innerHTML = renderBookPageHtml(leftIdx, "left", {
+        cornerDir: activeBookPos > 0 ? -1 : 0,
+      });
+      jbookRightPage.innerHTML = renderBookPageHtml(rightIdx, "right", {
+        cornerDir: activeBookPos < maxPos ? 1 : 0,
+      });
+      wirePageInteractiveTargets(jbookLeftPage);
+      wirePageInteractiveTargets(jbookRightPage);
+    } else {
+      const pIdx = activeBookPos;
+      jbookLeftPage.innerHTML = "";
+      jbookRightPage.innerHTML = renderBookPageHtml(pIdx, "right", {
+        cornerDir: pIdx < maxPos ? 1 : 0,
+      });
+      wirePageInteractiveTargets(jbookRightPage);
+    }
+
+    const vid = document.getElementById("journalVideo");
+    if (vid && journalOpen && !journalOpen.classList.contains("hidden")) {
+      vid.play().catch(() => {});
+    }
+    syncActiveBookUi(highlightPageIdx);
+  }
+
+  // ==================== REAL 3D LEAF-TURN MOTION ENGINE ====================
   function clampVal(v, min, max) {
     return Math.max(min, Math.min(max, v));
   }
 
-  function applyPageRailTransforms(vel = 0) {
-    if (!jnyPageViewport) return;
-    const cards = Array.from(jnyChaptersList.querySelectorAll(".jny-page-card"));
-    if (!cards.length) return;
-
-    const vpRect = jnyPageViewport.getBoundingClientRect();
-    const vpCenter = vpRect.left + vpRect.width / 2;
-    const isDesktop = window.innerWidth > 900 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const velTumble = clampVal(Math.tanh(vel / 36) * 6.5, -6.5, 6.5);
-
-    let closestIdx = 0;
-    let minDist = Infinity;
-
-    cards.forEach((card, idx) => {
-      const r = card.getBoundingClientRect();
-      const cardCenter = r.left + r.width / 2;
-      const dist = Math.abs(cardCenter - vpCenter);
-      if (dist < minDist) {
-        minDist = dist;
-        closestIdx = idx;
-      }
-
-      if (isDesktop) {
-        const d = clampVal((cardCenter - vpCenter) / Math.max(vpRect.width * 0.48, 320), -1.6, 1.6);
-        const ry = clampVal(-d * 17 - velTumble * Math.sign(d || 1) * 0.45, -24, 24);
-        const tz = -Math.abs(d) * 52;
-        const sc = 1 - Math.min(Math.abs(d) * 0.085, 0.14);
-        const op = 1 - Math.min(Math.abs(d) * 0.22, 0.38);
-        card.style.setProperty("--curve-ry", `${ry.toFixed(2)}deg`);
-        card.style.setProperty("--curve-tz", `${tz.toFixed(1)}px`);
-        card.style.setProperty("--curve-scale", sc.toFixed(3));
-        card.style.opacity = op.toFixed(3);
-      } else {
-        const d = clampVal(Math.abs(cardCenter - vpCenter) / Math.max(vpRect.width * 0.65, 220), 0, 1.3);
-        card.style.setProperty("--curve-ry", "0deg");
-        card.style.setProperty("--curve-tz", "0px");
-        card.style.setProperty("--curve-scale", (1 - d * 0.05).toFixed(3));
-        card.style.opacity = (1 - d * 0.16).toFixed(3);
-      }
-    });
-
-    if (closestIdx !== activePageIndex) {
-      syncActivePageUi(closestIdx);
+  function cancelActiveTurn() {
+    if (turnAnimTimer) {
+      clearTimeout(turnAnimTimer);
+      turnAnimTimer = null;
+    }
+    isTurningLeaf = false;
+    if (jbookTurnLeaf) {
+      jbookTurnLeaf.classList.add("hidden");
+      jbookTurnLeaf.classList.remove("is-animating");
+      jbookLeafFront.innerHTML = "";
+      jbookLeafBack.innerHTML = "";
     }
   }
 
-  function stepRailPhysics() {
-    if (!jnyPageViewport) {
-      railAnimId = null;
+  function setupTurnLeaf(fromPos, toPos) {
+    const spreadMode = isBookSpreadMode();
+    const maxPos = getMaxBookPos();
+    const forward = toPos > fromPos;
+
+    if (spreadMode) {
+      if (forward) {
+        // Right leaf flips across center spine (0 -> -180): front = curRight, back = nextLeft
+        jbookLeftPage.innerHTML = renderBookPageHtml(fromPos * 2, "left", { cornerDir: fromPos > 0 ? -1 : 0 });
+        jbookRightPage.innerHTML = renderBookPageHtml(toPos * 2 + 1, "right", { cornerDir: toPos < maxPos ? 1 : 0 });
+        jbookLeafFront.innerHTML = renderBookPageHtml(fromPos * 2 + 1, "right", { isLeafClone: true });
+        jbookLeafBack.innerHTML = renderBookPageHtml(toPos * 2, "left", { isLeafClone: true });
+      } else {
+        // Left leaf swings back across center spine (-180 -> 0): front = prevRight, back = curLeft
+        jbookLeftPage.innerHTML = renderBookPageHtml(toPos * 2, "left", { cornerDir: toPos > 0 ? -1 : 0 });
+        jbookRightPage.innerHTML = renderBookPageHtml(fromPos * 2 + 1, "right", { cornerDir: fromPos < maxPos ? 1 : 0 });
+        jbookLeafFront.innerHTML = renderBookPageHtml(toPos * 2 + 1, "right", { isLeafClone: true });
+        jbookLeafBack.innerHTML = renderBookPageHtml(fromPos * 2, "left", { isLeafClone: true });
+      }
+      wirePageInteractiveTargets(jbookLeftPage);
+      wirePageInteractiveTargets(jbookRightPage);
+    } else {
+      // Mobile single bound leaf lifts off left stitched spine
+      if (forward) {
+        jbookRightPage.innerHTML = renderBookPageHtml(toPos, "right", { cornerDir: toPos < maxPos ? 1 : 0 });
+        jbookLeafFront.innerHTML = renderBookPageHtml(fromPos, "right", { isLeafClone: true });
+        jbookLeafBack.innerHTML = "";
+      } else {
+        jbookRightPage.innerHTML = renderBookPageHtml(fromPos, "right", { cornerDir: fromPos < maxPos ? 1 : 0 });
+        jbookLeafFront.innerHTML = renderBookPageHtml(toPos, "right", { isLeafClone: true });
+        jbookLeafBack.innerHTML = "";
+      }
+      wirePageInteractiveTargets(jbookRightPage);
+    }
+
+    jbookTurnLeaf.classList.remove("hidden", "is-animating");
+    jbookTurnLeaf.style.opacity = "1";
+  }
+
+  function turnBookToPos(targetPos, { animate = true, highlightPageIdx = null } = {}) {
+    const maxPos = getMaxBookPos();
+    const clamped = Math.max(0, Math.min(targetPos, maxPos));
+    if (!animate || clamped === activeBookPos || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      cancelActiveTurn();
+      renderBookSpreadImmediate(clamped, highlightPageIdx);
       return;
     }
-    const maxScroll = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
-    railTargetX = clampVal(railTargetX, 0, maxScroll);
-    const diff = railTargetX - jnyPageViewport.scrollLeft;
 
-    if (Math.abs(diff) > 0.6) {
-      const next = jnyPageViewport.scrollLeft + diff * 0.16;
-      railVelocity = next - railPrevX;
-      railPrevX = next;
-      jnyPageViewport.scrollLeft = next;
-      applyPageRailTransforms(railVelocity);
-      railAnimId = requestAnimationFrame(stepRailPhysics);
+    cancelActiveTurn();
+    isTurningLeaf = true;
+    const fromPos = activeBookPos;
+    const forward = clamped > fromPos;
+    const spreadMode = isBookSpreadMode();
+
+    setupTurnLeaf(fromPos, clamped);
+    const startDeg = forward ? 0 : spreadMode ? -180 : -118;
+    const endDeg = forward ? (spreadMode ? -180 : -118) : 0;
+
+    jbookTurnLeaf.style.setProperty("--turn-deg", `${startDeg}deg`);
+    if (!spreadMode && !forward) jbookTurnLeaf.style.opacity = "0.2";
+    void jbookTurnLeaf.offsetWidth;
+
+    jbookTurnLeaf.classList.add("is-animating");
+    jbookTurnLeaf.style.setProperty("--turn-deg", `${endDeg}deg`);
+    if (!spreadMode) {
+      jbookTurnLeaf.style.transition = "transform 0.45s cubic-bezier(0.24, 0.82, 0.24, 1), opacity 0.4s ease";
+      jbookTurnLeaf.style.opacity = forward ? "0" : "1";
     } else {
-      jnyPageViewport.scrollLeft = railTargetX;
-      railVelocity = 0;
-      applyPageRailTransforms(0);
-      railAnimId = null;
+      jbookTurnLeaf.style.transition = "";
     }
+
+    activeBookPos = clamped;
+    syncActiveBookUi(highlightPageIdx);
+
+    turnAnimTimer = setTimeout(() => {
+      turnAnimTimer = null;
+      isTurningLeaf = false;
+      jbookTurnLeaf.classList.add("hidden");
+      jbookTurnLeaf.classList.remove("is-animating");
+      jbookTurnLeaf.style.transition = "";
+      jbookTurnLeaf.style.opacity = "";
+      renderBookSpreadImmediate(clamped, highlightPageIdx);
+    }, spreadMode ? 530 : 460);
   }
 
-  function startRailGlide() {
-    if (!railAnimId) {
-      railPrevX = jnyPageViewport.scrollLeft;
-      railAnimId = requestAnimationFrame(stepRailPhysics);
+  function wireBookMotionInteractions() {
+    if (!jbookSpread || jbookSpread.dataset.wired) return;
+    jbookSpread.dataset.wired = "1";
+
+    // Subtle Desktop 3D tilt following cursor
+    if (window.matchMedia("(pointer: fine)").matches) {
+      jbookSpread.addEventListener("pointermove", (e) => {
+        if (dragActive) return;
+        const r = jbookSpread.getBoundingClientRect();
+        const nx = clampVal((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
+        const ny = clampVal((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
+        jbookSpread.style.setProperty("--book-tx", `${(-ny * 3.2).toFixed(2)}deg`);
+        jbookSpread.style.setProperty("--book-ty", `${(nx * 4.0).toFixed(2)}deg`);
+      });
+      jbookSpread.addEventListener("pointerleave", () => {
+        jbookSpread.style.setProperty("--book-tx", "0deg");
+        jbookSpread.style.setProperty("--book-ty", "0deg");
+      });
     }
-  }
 
-  function scrollRailToPage(pageIdx, { smooth = true } = {}) {
-    if (!jnyPageViewport) return;
-    const cards = jnyChaptersList.querySelectorAll(".jny-page-card");
-    const targetCard = cards[pageIdx];
-    if (!targetCard) return;
-
-    const targetLeft =
-      targetCard.offsetLeft - (jnyPageViewport.clientWidth - targetCard.offsetWidth) / 2;
-    const maxScroll = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
-    railTargetX = clampVal(targetLeft, 0, maxScroll);
-    syncActivePageUi(pageIdx);
-
-    if (smooth) {
-      startRailGlide();
-    } else {
-      jnyPageViewport.scrollLeft = railTargetX;
-      applyPageRailTransforms(0);
-    }
-  }
-
-  function wirePageRailInteractions() {
-    if (!jnyPageViewport || jnyPageViewport.dataset.wired) return;
-    jnyPageViewport.dataset.wired = "1";
-
-    jnyPageViewport.addEventListener("scroll", () => {
-      if (!railAnimId) {
-        railTargetX = jnyPageViewport.scrollLeft;
-        const vel = jnyPageViewport.scrollLeft - railPrevX;
-        railPrevX = jnyPageViewport.scrollLeft;
-        applyPageRailTransforms(vel);
-      }
-    });
-
-    jnyPageViewport.addEventListener(
+    // Trackpad horizontal wheel flips smoothly
+    let lastWheelTurn = 0;
+    jbookSpread.addEventListener(
       "wheel",
       (e) => {
-        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-        const max = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
-        if (max <= 2) return;
-        const goingRight = e.deltaY > 0;
-        const atRightEdge = railTargetX >= max - 4;
-        const atLeftEdge = railTargetX <= 4;
-        if ((goingRight && !atRightEdge) || (!goingRight && !atLeftEdge)) {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 16) return;
+        const maxPos = getMaxBookPos();
+        const dir = e.deltaX > 0 ? 1 : -1;
+        const nextPos = activeBookPos + dir;
+        if (nextPos >= 0 && nextPos <= maxPos) {
           e.preventDefault();
-          railTargetX = clampVal(railTargetX + e.deltaY * 1.15, 0, max);
-          startRailGlide();
+          const now = performance.now();
+          if (now - lastWheelTurn > 420 && !isTurningLeaf) {
+            lastWheelTurn = now;
+            turnBookToPos(nextPos);
+          }
         }
       },
       { passive: false }
     );
 
+    // Interactive Pointer Drag Leaf Peeling across the Open Book
+    let dragActive = false;
     let dragStartX = 0;
-    let dragStartScroll = 0;
-    let isDragging = false;
-    let lastClientX = 0;
-    let lastDragVel = 0;
+    let dragStartY = 0;
+    let dragAxisLocked = null;
+    let dragDir = 0;
+    let dragTargetPos = 0;
+    let dragProgress = 0;
+    let lastMoveX = 0;
+    let lastMoveT = 0;
+    let dragVx = 0;
 
-    jnyPageViewport.addEventListener("pointerdown", (e) => {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      isDragging = true;
+    jbookSpread.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (e.target.closest("a, button, video")) return;
+      if (isTurningLeaf) return;
+      dragActive = true;
       dragStartX = e.clientX;
-      lastClientX = e.clientX;
-      dragStartScroll = jnyPageViewport.scrollLeft;
-      lastDragVel = 0;
-      if (railAnimId) {
-        cancelAnimationFrame(railAnimId);
-        railAnimId = null;
-      }
-      jnyPageViewport.classList.add("is-dragging");
+      dragStartY = e.clientY;
+      lastMoveX = e.clientX;
+      lastMoveT = performance.now();
+      dragVx = 0;
+      dragAxisLocked = null;
+      dragDir = 0;
+      dragProgress = 0;
     });
 
     window.addEventListener("pointermove", (e) => {
-      if (!isDragging) return;
+      if (!dragActive) return;
       const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 7) suppressCardClick = true;
-      lastDragVel = e.clientX - lastClientX;
-      lastClientX = e.clientX;
-      const max = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
-      const next = clampVal(dragStartScroll - dx, 0, max);
-      jnyPageViewport.scrollLeft = next;
-      railTargetX = next;
-      applyPageRailTransforms(-lastDragVel);
+      const dy = e.clientY - dragStartY;
+
+      if (!dragAxisLocked) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.1) {
+          dragActive = false;
+          return;
+        }
+        const desiredDir = dx < 0 ? 1 : -1;
+        const maxPos = getMaxBookPos();
+        const nextPos = activeBookPos + desiredDir;
+        if (nextPos < 0 || nextPos > maxPos) {
+          dragActive = false;
+          return;
+        }
+        dragAxisLocked = "x";
+        dragDir = desiredDir;
+        dragTargetPos = nextPos;
+        suppressCardClick = true;
+        jbookSpread.classList.add("is-dragging");
+        setupTurnLeaf(activeBookPos, dragTargetPos);
+      }
+
+      const now = performance.now();
+      const dt = Math.max(8, now - lastMoveT);
+      dragVx = (e.clientX - lastMoveX) / dt;
+      lastMoveX = e.clientX;
+      lastMoveT = now;
+
+      const spreadMode = isBookSpreadMode();
+      const span = Math.max(jbookSpread.clientWidth * (spreadMode ? 0.42 : 0.65), 140);
+      dragProgress = clampVal((dragDir > 0 ? -dx : dx) / span, 0, 1);
+
+      if (spreadMode) {
+        const deg = dragDir > 0 ? -180 * dragProgress : -180 + 180 * dragProgress;
+        jbookTurnLeaf.style.setProperty("--turn-deg", `${deg.toFixed(1)}deg`);
+      } else {
+        const maxDeg = -118;
+        const deg = dragDir > 0 ? maxDeg * dragProgress : maxDeg + -maxDeg * dragProgress;
+        jbookTurnLeaf.style.setProperty("--turn-deg", `${deg.toFixed(1)}deg`);
+        jbookTurnLeaf.style.opacity = dragDir > 0 ? `${clampVal(1 - dragProgress * 0.85, 0.15, 1)}` : `${clampVal(0.2 + dragProgress * 0.8, 0.2, 1)}`;
+      }
     });
 
     window.addEventListener("pointerup", () => {
-      if (!isDragging) return;
-      isDragging = false;
-      jnyPageViewport.classList.remove("is-dragging");
-      if (Math.abs(lastDragVel) > 2) {
-        railTargetX = clampVal(jnyPageViewport.scrollLeft - lastDragVel * 7, 0, Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth));
-        startRailGlide();
-      } else {
-        applyPageRailTransforms(0);
+      if (!dragActive) return;
+      dragActive = false;
+      jbookSpread.classList.remove("is-dragging");
+
+      if (dragAxisLocked !== "x") {
+        dragAxisLocked = null;
+        return;
       }
+      dragAxisLocked = null;
+
+      const spreadMode = isBookSpreadMode();
+      const flickPass = dragDir > 0 ? dragVx < -0.35 : dragVx > 0.35;
+      const commitTurn = dragProgress > 0.26 || flickPass;
+      isTurningLeaf = true;
+
+      const endDeg = commitTurn
+        ? dragDir > 0
+          ? spreadMode ? -180 : -118
+          : 0
+        : dragDir > 0
+        ? 0
+        : spreadMode ? -180 : -118;
+
+      jbookTurnLeaf.classList.add("is-animating");
+      jbookTurnLeaf.style.setProperty("--turn-deg", `${endDeg}deg`);
+      if (!spreadMode) {
+        jbookTurnLeaf.style.transition = "transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease";
+        jbookTurnLeaf.style.opacity = commitTurn ? (dragDir > 0 ? "0" : "1") : (dragDir > 0 ? "1" : "0");
+      }
+
+      const finalPos = commitTurn ? dragTargetPos : activeBookPos;
+      if (commitTurn) {
+        activeBookPos = finalPos;
+        syncActiveBookUi();
+      }
+
+      turnAnimTimer = setTimeout(() => {
+        turnAnimTimer = null;
+        isTurningLeaf = false;
+        jbookTurnLeaf.classList.add("hidden");
+        jbookTurnLeaf.classList.remove("is-animating");
+        jbookTurnLeaf.style.transition = "";
+        jbookTurnLeaf.style.opacity = "";
+        renderBookSpreadImmediate(finalPos);
+      }, 360);
+
       setTimeout(() => {
         suppressCardClick = false;
-      }, 90);
+      }, 120);
     });
-
-    if (window.matchMedia("(pointer: fine)").matches) {
-      jnyChaptersList.querySelectorAll(".jny-page-card").forEach((card) => {
-        card.addEventListener("pointermove", (e) => {
-          if (isDragging) return;
-          const r = card.getBoundingClientRect();
-          const nx = clampVal((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
-          const ny = clampVal((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
-          card.style.setProperty("--tilt-x", `${(-ny * 5.2).toFixed(2)}deg`);
-          card.style.setProperty("--tilt-y", `${(nx * 5.6).toFixed(2)}deg`);
-          card.style.setProperty("--hover-scale", "1.018");
-          card.style.setProperty("--sheen-x", `${((nx + 0.5) * 100).toFixed(1)}%`);
-          card.style.setProperty("--sheen-y", `${((ny + 0.5) * 100).toFixed(1)}%`);
-        });
-        card.addEventListener("pointerleave", () => {
-          card.style.setProperty("--tilt-x", "0deg");
-          card.style.setProperty("--tilt-y", "0deg");
-          card.style.setProperty("--hover-scale", "1");
-        });
-      });
-    }
   }
 
   // ==================== FLIP CARD-TO-PAGE READER + RUBBER-BAND DISMISS ====================
@@ -1360,7 +1687,7 @@
   function openJournalPageReader(pageIdx, sourceCardEl = null) {
     if (!jnyPageReader || readerClosing) return;
     renderReaderPageContent(pageIdx);
-    const originEl = sourceCardEl || document.querySelector(`.jny-page-card[data-page-idx="${pageIdx}"]`);
+    const originEl = sourceCardEl || document.querySelector(`.jbook-page[data-page-idx="${pageIdx}"]`);
     const fromRect = originEl ? originEl.getBoundingClientRect() : null;
 
     jnyPageReader.classList.remove("hidden");
@@ -1393,7 +1720,7 @@
     readerClosing = true;
     jnyMobileTocMenu.classList.add("hidden");
 
-    const targetCard = document.querySelector(`.jny-page-card[data-page-idx="${readerOpenIndex}"]`);
+    const targetCard = document.querySelector(`.jbook-page[data-page-idx="${readerOpenIndex}"]`);
     const destRect = targetCard ? targetCard.getBoundingClientRect() : null;
     const curRect = jnyReaderSheet.getBoundingClientRect();
 
@@ -1507,47 +1834,52 @@
     document.getElementById("jnyReaderPrevBtn").addEventListener("click", () => {
       const next = Math.max(0, readerOpenIndex - 1);
       renderReaderPageContent(next, { animateSwap: true });
-      scrollRailToPage(next, { smooth: false });
+      turnBookToPos(posForPageIdx(next), { animate: false, highlightPageIdx: next });
     });
     document.getElementById("jnyReaderNextBtn").addEventListener("click", () => {
       const total = getJournalPages().length;
       const next = Math.min(total - 1, readerOpenIndex + 1);
       renderReaderPageContent(next, { animateSwap: true });
-      scrollRailToPage(next, { smooth: false });
+      turnBookToPos(posForPageIdx(next), { animate: false, highlightPageIdx: next });
     });
   }
 
   function openJournalSpread(startPageIdx = 0) {
     if (!journalOpen || !journalClosed) return;
+    cancelActiveTurn();
+    jbookSpread.classList.remove("is-closing");
     journalClosed.classList.add("hidden");
     journalOpen.classList.remove("hidden");
-
-    const vid = document.getElementById("journalVideo");
-    if (vid) vid.play().catch(() => {});
-
-    requestAnimationFrame(() => {
-      scrollRailToPage(startPageIdx, { smooth: false });
-      applyPageRailTransforms(0);
-    });
+    renderBookSpreadImmediate(posForPageIdx(startPageIdx), startPageIdx);
   }
 
   function closeJournalSpread() {
-    if (!journalOpen || !journalClosed) return;
+    if (!journalOpen || !journalClosed || jbookSpread.classList.contains("is-closing")) return;
     if (!jnyPageReader.classList.contains("hidden")) closeJournalPageReader();
-    journalOpen.classList.add("hidden");
-    journalClosed.classList.remove("hidden");
+    cancelActiveTurn();
     const vid = document.getElementById("journalVideo");
     if (vid) vid.pause();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      journalOpen.classList.add("hidden");
+      journalClosed.classList.remove("hidden");
+      return;
+    }
+    jbookSpread.classList.add("is-closing");
+    setTimeout(() => {
+      jbookSpread.classList.remove("is-closing");
+      journalOpen.classList.add("hidden");
+      journalClosed.classList.remove("hidden");
+    }, 280);
   }
 
   document.getElementById("openJournalBtn").addEventListener("click", () => openJournalSpread(0));
   document.getElementById("closeJournalBtn").addEventListener("click", closeJournalSpread);
-  document.getElementById("jnyRailPrevBtn").addEventListener("click", () => {
-    scrollRailToPage(Math.max(0, activePageIndex - 1), { smooth: true });
+  jnyRailPrevBtn.addEventListener("click", () => {
+    turnBookToPos(activeBookPos - 1);
   });
-  document.getElementById("jnyRailNextBtn").addEventListener("click", () => {
-    const total = getJournalPages().length;
-    scrollRailToPage(Math.min(total - 1, activePageIndex + 1), { smooth: true });
+  jnyRailNextBtn.addEventListener("click", () => {
+    turnBookToPos(activeBookPos + 1);
   });
 
   function renderJournalContents() {
@@ -1561,100 +1893,16 @@
       )
       .join("");
 
-    jnyChaptersList.innerHTML = pages
-      .map((p, idx) =>
-        p.hasVideo
-          ? `
-      <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card is-intro-card ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
-        <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
-        <div class="jny-page-sheen" aria-hidden="true"></div>
-        <div class="jny-page-spine" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <div class="jny-page-inner is-intro-inner">
-          <div class="jny-page-top">
-            <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
-            <span class="jny-page-open-hint">Open page &#8599;</span>
-          </div>
-          ${buildIntroMediaHtml(false)}
-        </div>
-      </article>`
-          : `
-      <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
-        <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
-        <div class="jny-page-sheen" aria-hidden="true"></div>
-        <div class="jny-page-spine" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <div class="jny-page-inner">
-          <div class="jny-page-top">
-            <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
-            <span class="jny-page-date">${escapeHtml(p.dateTag || "")}</span>
-          </div>
-          <div class="jny-page-eyebrow">${escapeHtml(p.label)} · ${escapeHtml(p.org)}</div>
-          <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
-          <p class="jny-page-summary">${escapeHtml(p.summary)}</p>
-
-          ${
-            p.metrics && p.metrics.length
-              ? `<div class="jny-page-metrics">
-                  ${p.metrics
-                    .slice(0, 3)
-                    .map((m) => `<div class="jny-pm-cell"><strong>${escapeHtml(m.v)}</strong><span>${escapeHtml(m.k)}</span></div>`)
-                    .join("")}
-                </div>`
-              : ""
-          }
-
-          <ul class="jny-page-bullets">
-            ${(p.highlights || []).slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
-          </ul>
-
-          <div class="jny-page-foot">
-            <span class="jny-page-open-hint">Open page &#8599;</span>
-            <div class="jny-page-foot-links">
-              ${(p.links || [])
-                .slice(0, 1)
-                .map(
-                  (lk) =>
-                    `<a class="jny-page-ext-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} &#8599;</a>`
-                )
-                .join("")}
-            </div>
-          </div>
-        </div>
-      </article>`
-      )
-      .join("");
-
     jnyFilterTabs.querySelectorAll("[data-jny-page-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-jny-page-tab"));
-        scrollRailToPage(idx, { smooth: true });
+        const pageIdx = Number(btn.getAttribute("data-jny-page-tab"));
+        turnBookToPos(posForPageIdx(pageIdx), { highlightPageIdx: pageIdx });
       });
     });
 
-    jnyChaptersList.querySelectorAll(".jny-page-card").forEach((card) => {
-      card.querySelectorAll("a, button").forEach((el) => {
-        el.addEventListener("click", (e) => e.stopPropagation());
-      });
-      const openIt = () => {
-        if (suppressCardClick) return;
-        openJournalPageReader(Number(card.getAttribute("data-page-idx")), card);
-      };
-      card.addEventListener("click", openIt);
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openIt();
-        }
-      });
-    });
-
-    wireVideoMuteControls(jnyChaptersList);
-    wirePageRailInteractions();
+    wireBookMotionInteractions();
     wireReaderDragAndScroll();
-    syncActivePageUi(0);
+    renderBookSpreadImmediate(0, 0);
   }
 
   // ==================== COMPLETE SKILLS MATRIX ====================
@@ -1779,7 +2027,8 @@
   document.getElementById("modalBackdrop").addEventListener("click", () => detailModal.classList.add("hidden"));
   window.addEventListener("resize", () => {
     if (journalOpen && !journalOpen.classList.contains("hidden")) {
-      applyPageRailTransforms(0);
+      cancelActiveTurn();
+      renderBookSpreadImmediate(posForPageIdx(activePageIndex), activePageIndex);
     }
   });
 
