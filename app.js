@@ -632,7 +632,7 @@
           openCaseModal(prop.target);
         } else if (prop.action === "journal") {
           document.getElementById("journalSection").scrollIntoView({ behavior: "smooth" });
-          openJournalSpread(prop.id === "figma" ? 3 : 0);
+          openJournalSpread(prop.id === "figma" ? 4 : 0);
         } else if (prop.action === "skills") {
           document.getElementById("skillsSection").scrollIntoView({ behavior: "smooth" });
         }
@@ -748,18 +748,9 @@
     bindCaseTriggers(archiveGrid);
   }
 
-  // ==================== FULL-SCREEN INTERACTIVE JOURNAL JOURNEY (OORJA + AASHISH PAGE MOTION) ====================
-  const journeyOverlay = document.getElementById("journeyOverlay");
-  const jnyCurtain = document.getElementById("jnyCurtain");
-  const jnyScrollContainer = document.getElementById("jnyScrollContainer");
-  const jnyWorldLayer = document.getElementById("jnyWorldLayer");
-  const jnyCompassMenu = document.getElementById("jnyCompassMenu");
-  const jnyTrailStar = document.getElementById("jnyTrailStar");
-  const journeyVideo = document.getElementById("journeyVideo");
-  const jnyMuteToggle = document.getElementById("jnyMuteToggle");
-  const jnyZoomToggleBtn = document.getElementById("jnyZoomToggleBtn");
-
-  // Horizontal Page Rail & FLIP Reader Elements
+  // ==================== IN-PLACE BOUND JOURNAL & THEMED FLOWING PAGES ====================
+  const journalClosed = document.getElementById("journalClosed");
+  const journalOpen = document.getElementById("journalOpen");
   const jnyPageViewport = document.getElementById("jnyPageViewport");
   const jnyChaptersList = document.getElementById("jnyChaptersList");
   const jnyPageReadout = document.getElementById("jnyPageReadout");
@@ -776,9 +767,7 @@
   const jnyMobileTocLabel = document.getElementById("jnyMobileTocLabel");
   const jnyMobileRingFg = document.getElementById("jnyMobileRingFg");
 
-  let activeStopIndex = 0;
   let activePageIndex = 0;
-  let isSummitZoomed = false;
   let railTargetX = 0;
   let railAnimId = null;
   let railPrevX = 0;
@@ -786,61 +775,205 @@
   let suppressCardClick = false;
   let readerOpenIndex = 0;
   let readerClosing = false;
+  let journalSoundEnabled = false;
 
-  const JNY_ICONS = {
-    laptop: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="10" y="6" width="44" height="30" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="2"/><rect x="4" y="38" width="56" height="7" rx="3.5" fill="#ddd6fe"/><circle cx="24" cy="20" r="4" fill="#db2777"/><circle cx="38" cy="18" r="3.5" fill="#f59e0b"/><path d="M18 28 h14" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/></svg>`,
-    community: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><circle cx="32" cy="22" r="11" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/><circle cx="15" cy="30" r="8" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="49" cy="30" r="8" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="2"/><path d="M22 39 Q32 33 42 39" stroke="#f5efff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
-    research: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="14" y="5" width="36" height="42" rx="6" fill="#fcfbff" stroke="#a78bfa" stroke-width="2"/><path d="M22 16 H42 M22 23 H38 M22 30 H34" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="8" fill="#f97316"/><path d="M41 36 l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    figma: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="18" y="4" width="14" height="14" rx="7" fill="#f97316"/><rect x="32" y="4" width="14" height="14" rx="7" fill="#fb7185"/><rect x="18" y="18" width="14" height="14" rx="7" fill="#a855f7"/><circle cx="39" cy="25" r="7" fill="#38bdf8"/><path d="M18 39 a7 7 0 0 1 7-7 h7 v7 a7 7 0 1 1-14 0z" fill="#34d399"/></svg>`,
-    specs: `<svg viewBox="0 0 88 40" width="68" height="32" fill="none"><rect x="4" y="6" width="32" height="24" rx="7" fill="rgba(255,255,255,0.22)" stroke="#f5f3ff" stroke-width="2.6"/><path d="M36 16 C40 13 48 13 52 16" stroke="#f5f3ff" stroke-width="2.5" stroke-linecap="round"/><rect x="52" y="6" width="32" height="24" rx="7" fill="rgba(255,255,255,0.22)" stroke="#f5f3ff" stroke-width="2.6"/><path d="M12 13 L20 21 M60 13 L68 21" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/></svg>`,
-    vault: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="12" y="8" width="40" height="36" rx="7" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/><path d="M22 20 H42 M22 28 H36" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/><circle cx="42" cy="34" r="6" fill="#10b981"/></svg>`,
-  };
+  const THEME_CLASSES = [
+    "theme-intro",
+    "theme-code",
+    "theme-staircase",
+    "theme-research",
+    "theme-uiux",
+    "theme-empathy",
+    "theme-keepsake",
+  ];
 
   function getJournalPages() {
-    const JW = DATA.journeyWorld;
-    if (!JW) return [];
-    const vaultPage = {
-      id: "vault",
-      code: "06",
-      label: "Artifacts & Certs",
-      cardTitle: "Links & Certs",
-      cardHint: "Figma, FigJam, GitHub & 8 Credentials →",
-      icon: "vault",
-      period: "2023 – 2026 Vault",
-      org: "Figma Community (@designershefi) · Coursera · SheFi · IEEE",
-      headline: "Design Files, FigJam Boards & Verified Credentials",
-      summary:
-        "All interactive design files, research artifacts, code repositories, and Coursera / Web3 / BI certifications tucked into the final notebook spread.",
-      highlights: [
-        "Client & Portfolio Figma files: FST Client Website (Sphere3Verse), Personal Portfolio UX Case Study, and @designershefi profile.",
-        "UX Research & Engineering: Solene Personality & Empathy Mapping (FigJam) and Programming Pathshala Website-MERN repository.",
-        "Verified Credentials: 5 Coursera UI/UX & Brand certificates, SheFi Season 13 Scholarship, IEEE Xplore Author & Google/Tableau Analytics.",
-      ],
-      metrics: [
-        { v: "5 Links", k: "Figma & GitHub" },
-        { v: "8 Certs", k: "UX, Web3 & BI" },
-        { v: "Live", k: "plaksha.cv" },
-      ],
-      links: (DATA.journalLinks || []).slice(0, 3).map((l, i) => ({ label: l.title, url: l.url, primary: i === 0 })),
-      isVault: true,
-    };
-    return [...JW.stops, vaultPage];
+    return (DATA.journalWorld && DATA.journalWorld.pages) || [];
   }
 
-  function seedJourneyFireflies() {
-    const ffEl = document.getElementById("jnyFireflies");
-    if (!ffEl || ffEl.childElementCount > 0) return;
-    const specks = [
-      [12, 22, 5, 0], [28, 38, 4, 1.2], [44, 18, 6, 0.5], [61, 28, 4, 1.9],
-      [78, 16, 5, 0.8], [89, 34, 4, 2.3], [19, 64, 5, 1.5], [73, 52, 6, 0.3],
-      [85, 62, 4, 1.7], [38, 46, 4, 2.1], [54, 71, 5, 0.9], [92, 20, 5, 1.4],
-    ];
-    ffEl.innerHTML = specks
-      .map(
-        ([x, y, size, delay]) =>
-          `<span class="jny-firefly" style="left:${x}%; top:${y}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></span>`
-      )
-      .join("");
+  function getPageThemeArt(theme) {
+    switch (theme) {
+      case "theme-code":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <g opacity="0.28">
+              <rect x="276" y="18" width="222" height="128" rx="14" fill="#1e1b4b" />
+              <circle cx="294" cy="34" r="4" fill="#fb7185" />
+              <circle cx="307" cy="34" r="4" fill="#fbbf24" />
+              <circle cx="320" cy="34" r="4" fill="#34d399" />
+              <rect x="292" y="50" width="94" height="8" rx="4" fill="#818cf8" />
+              <rect x="304" y="66" width="142" height="7" rx="3.5" fill="#38bdf8" />
+              <rect x="304" y="81" width="118" height="7" rx="3.5" fill="#c084fc" />
+              <rect x="292" y="96" width="160" height="7" rx="3.5" fill="#34d399" />
+              <rect x="292" y="112" width="84" height="7" rx="3.5" fill="#f472b6" />
+            </g>
+            <g opacity="0.24">
+              <rect x="24" y="294" width="236" height="142" rx="14" fill="#172554" />
+              <circle cx="42" cy="310" r="4" fill="#fb7185" />
+              <circle cx="55" cy="310" r="4" fill="#fbbf24" />
+              <circle cx="68" cy="310" r="4" fill="#34d399" />
+              <rect x="40" y="328" width="128" height="7" rx="3.5" fill="#60a5fa" />
+              <rect x="54" y="344" width="164" height="7" rx="3.5" fill="#a78bfa" />
+              <rect x="54" y="360" width="112" height="7" rx="3.5" fill="#2dd4bf" />
+              <rect x="40" y="376" width="146" height="7" rx="3.5" fill="#fb923c" />
+              <rect x="40" y="392" width="90" height="7" rx="3.5" fill="#c4b5fd" />
+            </g>
+            <g opacity="0.22" font-family="monospace" font-weight="700" fill="#3730a3">
+              <text x="330" y="338" font-size="38">{ MERN }</text>
+              <text x="312" y="388" font-size="22">&lt;UI modular /&gt;</text>
+              <text x="348" y="422" font-size="16">JWT + REST API</text>
+            </g>
+          </svg>`;
+      case "theme-staircase":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Rising Community Staircase from Lower-Left toward Summit Right -->
+            <path d="M56 444 L148 444 L148 392 L226 392 L226 340 L304 340 L304 286 L382 286 L382 232 L498 232 L498 444 Z" fill="#ddd6fe" opacity="0.52" />
+            <path d="M56 444 H148 V392 H226 V340 H304 V286 H382 V232 H498" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" opacity="0.34" />
+            <!-- Summit glow beacon -->
+            <circle cx="445" cy="146" r="46" fill="#fb923c" opacity="0.18" />
+            <circle cx="445" cy="146" r="24" fill="#fbbf24" opacity="0.26" />
+            <!-- People Moving Forward Together on Each Step -->
+            <!-- Person 1 on step 1 -->
+            <g opacity="0.46" fill="#5b21b6">
+              <circle cx="110" cy="368" r="10" />
+              <path d="M98 416 L104 382 H116 L122 416 L116 442 H102 Z" />
+            </g>
+            <!-- Person 2 climbing step 2 with teammate reaching back -->
+            <g opacity="0.48" fill="#6d28d9">
+              <circle cx="182" cy="316" r="10" />
+              <path d="M170 364 L176 330 H188 L194 364 L189 390 H173 Z" />
+              <path d="M188 338 L222 320" stroke="#6d28d9" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <!-- Person 3 helping hand from step 3 -->
+            <g opacity="0.5" fill="#db2777">
+              <circle cx="256" cy="262" r="10.5" />
+              <path d="M244 312 L250 276 H262 L268 312 L262 338 H248 Z" />
+              <path d="M248 286 L222 320" stroke="#db2777" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <!-- Person 4 cheering forward on step 4 -->
+            <g opacity="0.52" fill="#c2410c">
+              <circle cx="338" cy="208" r="10.5" />
+              <path d="M326 258 L332 222 H344 L350 258 L345 284 H329 Z" />
+              <path d="M344 232 L366 206" stroke="#c2410c" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <!-- Lead figure at summit step with signature rectangular glasses outline -->
+            <g opacity="0.58">
+              <circle cx="445" cy="148" r="12" fill="#4c1d95" />
+              <rect x="436" y="144" width="8" height="6" rx="1.5" stroke="#fef3c7" stroke-width="1.4" fill="none" />
+              <rect x="446" y="144" width="8" height="6" rx="1.5" stroke="#fef3c7" stroke-width="1.4" fill="none" />
+              <path d="M431 204 L437 164 H453 L459 204 L452 230 H436 Z" fill="#9f1239" />
+            </g>
+          </svg>`;
+      case "theme-uiux":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Vibrant Paint Splash Clouds & Gradient Blobs -->
+            <ellipse cx="430" cy="82" rx="92" ry="64" fill="#fb7185" opacity="0.22" />
+            <ellipse cx="94" cy="378" rx="96" ry="58" fill="#38bdf8" opacity="0.22" />
+            <ellipse cx="420" cy="368" rx="108" ry="66" fill="#facc15" opacity="0.22" />
+            <ellipse cx="268" cy="240" rx="124" ry="74" fill="#c084fc" opacity="0.16" />
+            <!-- Flowing Multi-Color Bezier Curve & Anchor Nodes -->
+            <path d="M24 388 C128 290, 212 436, 336 330 C414 264, 466 196, 502 126" stroke="#ec4899" stroke-width="3" stroke-dasharray="7 5" opacity="0.45" />
+            <rect x="331" y="325" width="10" height="10" rx="2" fill="#ffffff" stroke="#db2777" stroke-width="2.2" opacity="0.7" />
+            <rect x="148" y="346" width="10" height="10" rx="2" fill="#ffffff" stroke="#7c3aed" stroke-width="2.2" opacity="0.7" />
+            <!-- Floating Multi-Color Palette Swatch Chips -->
+            <g transform="translate(342, 32)" opacity="0.56">
+              <rect x="0" y="0" width="146" height="44" rx="22" fill="#ffffff" stroke="#e9d5ff" stroke-width="1.5" />
+              <circle cx="26" cy="22" r="11" fill="#fb923c" />
+              <circle cx="56" cy="22" r="11" fill="#ec4899" />
+              <circle cx="86" cy="22" r="11" fill="#8b5cf6" />
+              <circle cx="116" cy="22" r="11" fill="#38bdf8" />
+            </g>
+            <!-- Figma Component Selection Box Motif -->
+            <g opacity="0.34" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 4">
+              <rect x="316" y="294" width="164" height="122" rx="10" />
+            </g>
+          </svg>`;
+      case "theme-research":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Assistive Audio-to-Caption Waveform -->
+            <path d="M18 370 Q42 328 66 370 T114 370 T162 340 T210 370 T258 314 T306 370 T354 336 T402 370 T450 352 T502 370" stroke="#10b981" stroke-width="3" opacity="0.34" />
+            <path d="M18 392 Q54 366 90 392 T162 392 T234 358 T306 392 T378 364 T450 392 T502 380" stroke="#7c3aed" stroke-width="2.2" opacity="0.24" />
+            <!-- Neural Network Nodes & IEEE Seal -->
+            <g opacity="0.28" stroke="#059669" stroke-width="1.8">
+              <circle cx="384" cy="96" r="12" fill="#d1fae5" />
+              <circle cx="446" cy="68" r="10" fill="#ede9fe" />
+              <circle cx="456" cy="138" r="14" fill="#d1fae5" />
+              <line x1="395" y1="91" x2="436" y2="72" />
+              <line x1="394" y1="104" x2="444" y2="132" />
+              <line x1="448" y1="78" x2="454" y2="124" />
+            </g>
+          </svg>`;
+      case "theme-empathy":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <circle cx="395" cy="128" r="72" fill="#f9a8d4" opacity="0.22" />
+            <circle cx="438" cy="158" r="64" fill="#c4b5fd" opacity="0.24" />
+            <circle cx="118" cy="356" r="82" fill="#fbcfe8" opacity="0.24" />
+            <g opacity="0.3" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5 5">
+              <line x1="260" y1="300" x2="490" y2="300" />
+              <line x1="375" y1="210" x2="375" y2="430" />
+            </g>
+          </svg>`;
+      case "theme-keepsake":
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Stitched Parchment Endpaper Pocket & Wax Seal -->
+            <path d="M36 330 Q260 368 484 330 L484 446 L36 446 Z" fill="#fef3c7" opacity="0.5" />
+            <path d="M44 338 Q260 374 476 338" stroke="#d97706" stroke-width="2" stroke-dasharray="6 6" opacity="0.46" />
+            <circle cx="432" cy="108" r="34" fill="#f59e0b" opacity="0.18" />
+            <path d="M424 102 L432 114 L442 98" stroke="#b45309" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.45" />
+          </svg>`;
+      default:
+        return `
+          <svg viewBox="0 0 520 460" preserveAspectRatio="xMidYMid slice" fill="none">
+            <!-- Property of Plaksha · Clear Specs & Adventure Trail Watermark -->
+            <path d="M36 410 Q140 356 226 392 T414 344 Q464 328 492 292" stroke="#8b5cf6" stroke-width="2.4" stroke-dasharray="6 8" opacity="0.34" />
+            <g transform="translate(362, 342) rotate(-8)" opacity="0.22">
+              <rect x="2" y="4" width="40" height="28" rx="8" stroke="#5b21b6" stroke-width="3" fill="#ffffff" />
+              <path d="M42 15 C46 12 56 12 60 15" stroke="#5b21b6" stroke-width="3" />
+              <rect x="60" y="4" width="40" height="28" rx="8" stroke="#5b21b6" stroke-width="3" fill="#ffffff" />
+            </g>
+            <circle cx="458" cy="72" r="5" fill="#f59e0b" opacity="0.35" />
+            <circle cx="438" cy="52" r="3.5" fill="#ec4899" opacity="0.35" />
+          </svg>`;
+    }
+  }
+
+  function buildIntroMediaHtml(isReader) {
+    const JW = DATA.journalWorld;
+    if (!JW) return "";
+    const soundLabel = journalSoundEnabled ? "Sound: On" : "Sound: Off";
+    return `
+      <div class="jpage-video-box ${isReader ? "is-reader" : ""}">
+        <video ${isReader ? "" : 'id="journalVideo" '}class="jpage-video-el" src="${escapeHtml(JW.videoSrc)}" autoplay loop ${journalSoundEnabled ? "" : "muted "}playsinline preload="metadata"></video>
+        <span class="jpage-video-badge">
+          <svg viewBox="0 0 44 18" width="16" height="7" fill="none" aria-hidden="true"><rect x="1" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/><path d="M17 7 C19.5 5.5 24.5 5.5 27 7" stroke="currentColor" stroke-width="2"/><rect x="27" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/></svg>
+          Clear Specs · Plaksha
+        </span>
+        <button class="jpage-mute-btn" type="button" data-video-mute aria-label="Toggle video sound">${soundLabel}</button>
+      </div>
+      <div class="jpage-ownership ${isReader ? "is-reader" : ""}">${escapeHtml(JW.ownershipLine)}</div>
+    `;
+  }
+
+  function wireVideoMuteControls(root) {
+    if (!root) return;
+    root.querySelectorAll("[data-video-mute]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        journalSoundEnabled = !journalSoundEnabled;
+        document.querySelectorAll(".jpage-video-el").forEach((vid) => {
+          vid.muted = !journalSoundEnabled;
+          if (journalSoundEnabled) vid.play().catch(() => {});
+        });
+        document.querySelectorAll("[data-video-mute]").forEach((b) => {
+          b.textContent = journalSoundEnabled ? "Sound: On" : "Sound: Off";
+        });
+      });
+    });
   }
 
   function syncActivePageUi(pageIdx) {
@@ -859,43 +992,6 @@
     document.querySelectorAll(".jny-page-card").forEach((card, cIdx) => {
       card.classList.toggle("is-center-active", cIdx === idx);
     });
-  }
-
-  function selectJourneyStop(index, options = {}) {
-    const JW = DATA.journeyWorld;
-    if (!JW || !JW.stops.length) return;
-    const idx = ((index % JW.stops.length) + JW.stops.length) % JW.stops.length;
-    activeStopIndex = idx;
-    const stop = JW.stops[idx];
-
-    document.getElementById("jnyActiveEyebrow").textContent = `STOP ${stop.code} OF 0${JW.stops.length} · ${stop.label.toUpperCase()}`;
-    document.getElementById("jnyVideoStageTitle").textContent = `${stop.code}. ${stop.headline}`;
-    document.getElementById("jnyStopCounter").textContent = `Stop ${stop.code} / 0${JW.stops.length}`;
-    document.getElementById("jnyCardTitle").textContent = stop.cardTitle;
-    document.getElementById("jnyCardHint").textContent = stop.cardHint;
-    document.getElementById("jnyCardVisual").innerHTML = JNY_ICONS[stop.icon] || JNY_ICONS.specs;
-
-    if (jnyTrailStar && stop.pos) {
-      jnyTrailStar.style.left = `${stop.pos[0]}%`;
-      jnyTrailStar.style.top = `${stop.pos[1]}%`;
-    }
-
-    document.querySelectorAll(".jny-trail-pill, .jny-waypoint-dot").forEach((el) => {
-      const match = Number(el.getAttribute("data-jny-stop")) === idx;
-      el.classList.toggle("is-active", match);
-    });
-
-    if (options.syncRail !== false) {
-      scrollRailToPage(idx, { smooth: true });
-    }
-    if (options.scrollToSection) {
-      document.getElementById("jnyChaptersSection").scrollIntoView({ behavior: "smooth", block: "start" });
-      scrollRailToPage(idx, { smooth: true });
-    }
-    if (options.openReader) {
-      document.getElementById("jnyChaptersSection").scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => openJournalPageReader(idx, document.querySelector(`.jny-page-card[data-page-idx="${idx}"]`)), 220);
-    }
   }
 
   // ==================== SMOOTH CURVED PAGE RAIL PHYSICS (AASHISH METHANI STYLE) ====================
@@ -946,9 +1042,6 @@
 
     if (closestIdx !== activePageIndex) {
       syncActivePageUi(closestIdx);
-      if (closestIdx < DATA.journeyWorld.stops.length && closestIdx !== activeStopIndex) {
-        selectJourneyStop(closestIdx, { syncRail: false });
-      }
     }
   }
 
@@ -1007,7 +1100,6 @@
     if (!jnyPageViewport || jnyPageViewport.dataset.wired) return;
     jnyPageViewport.dataset.wired = "1";
 
-    // Native scroll sync (trackpads & mobile touch swipe)
     jnyPageViewport.addEventListener("scroll", () => {
       if (!railAnimId) {
         railTargetX = jnyPageViewport.scrollLeft;
@@ -1017,7 +1109,6 @@
       }
     });
 
-    // Vertical mouse wheel -> smooth horizontal page glide (only while rail has room!)
     jnyPageViewport.addEventListener(
       "wheel",
       (e) => {
@@ -1036,7 +1127,6 @@
       { passive: false }
     );
 
-    // Desktop weighted pointer click-drag horizontal panning
     let dragStartX = 0;
     let dragStartScroll = 0;
     let isDragging = false;
@@ -1085,7 +1175,6 @@
       }, 90);
     });
 
-    // Desktop 3D micro-tilt on Journal Page cards (±2.8deg + specular paper glint)
     if (window.matchMedia("(pointer: fine)").matches) {
       jnyChaptersList.querySelectorAll(".jny-page-card").forEach((card) => {
         card.addEventListener("pointermove", (e) => {
@@ -1118,6 +1207,9 @@
     document.getElementById("jnyReaderPrevBtn").disabled = pageIdx === 0;
     document.getElementById("jnyReaderNextBtn").disabled = pageIdx === pages.length - 1;
 
+    THEME_CLASSES.forEach((cls) => jnyReaderPaper.classList.remove(cls));
+    jnyReaderPaper.classList.add(p.theme || "theme-intro");
+
     const secs = [
       { id: "r-sec-01", num: "01", label: "Overview" },
       { id: "r-sec-02", num: "02", label: p.isVault ? "Artifacts & Figma" : "Storyline & Highlights" },
@@ -1147,7 +1239,7 @@
             .map(
               (lk) => `
             <a class="jny-reader-link-row" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">
-              <div><span class="jny-vault-badge">${escapeHtml(lk.badge)}</span><strong>${escapeHtml(lk.title)}</strong><div class="jny-reader-link-meta">${escapeHtml(lk.meta)}</div></div>
+              <div><span class="jny-vault-badge">${escapeHtml(lk.badge)}</span> <strong>${escapeHtml(lk.title)}</strong><div class="jny-reader-link-meta">${escapeHtml(lk.meta)}</div></div>
               <span>&#8599;</span>
             </a>`
             )
@@ -1191,11 +1283,13 @@
         </div>`;
 
     jnyReaderPaper.innerHTML = `
+      <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
       <div id="r-sec-01" data-reader-sec="0" class="jny-r-block jny-r-hero">
         <div class="jny-r-paper-top">
           <span class="jny-r-page-tag">PAGE ${escapeHtml(p.code)} · ${escapeHtml(p.label.toUpperCase())}</span>
-          <span class="jny-r-period">${escapeHtml(p.period)}</span>
+          <span class="jny-r-period">${escapeHtml(p.dateTag || "")}</span>
         </div>
+        ${p.hasVideo ? buildIntroMediaHtml(true) : ""}
         <h2 id="jnyReaderTitle" class="jny-r-title">${escapeHtml(p.headline)}</h2>
         <div class="jny-r-org">${escapeHtml(p.org)}</div>
         <p class="jny-r-summary">${escapeHtml(p.summary)}</p>
@@ -1227,13 +1321,23 @@
         </div>
       </div>`;
 
+    if (jnyReaderPaper._swapTimer) {
+      clearTimeout(jnyReaderPaper._swapTimer);
+      jnyReaderPaper._swapTimer = null;
+    }
     if (animateSwap) {
       jnyReaderPaper.classList.remove("is-swapping");
       void jnyReaderPaper.offsetWidth;
       jnyReaderPaper.classList.add("is-swapping");
+      jnyReaderPaper._swapTimer = setTimeout(() => {
+        jnyReaderPaper.classList.remove("is-swapping");
+        jnyReaderPaper._swapTimer = null;
+      }, 220);
+    } else {
+      jnyReaderPaper.classList.remove("is-swapping");
     }
 
-    jnyReaderPaper.querySelectorAll("[data-toc-target]").forEach((b) => void b);
+    wireVideoMuteControls(jnyReaderPaper);
     document.querySelectorAll("#jnyReaderToc [data-toc-target], #jnyMobileTocMenu [data-toc-target]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = document.getElementById(btn.getAttribute("data-toc-target"));
@@ -1320,7 +1424,6 @@
     }, reduced ? 20 : 310);
   }
 
-  // Rubber-band pull-down dismissal on Reader Sheet
   function wireReaderDragAndScroll() {
     if (!jnyReaderScroll || jnyReaderScroll.dataset.wired) return;
     jnyReaderScroll.dataset.wired = "1";
@@ -1405,81 +1508,41 @@
     document.getElementById("jnyReaderPrevBtn").addEventListener("click", () => {
       const next = Math.max(0, readerOpenIndex - 1);
       renderReaderPageContent(next, { animateSwap: true });
-      scrollRailToPage(next, { smooth: true });
+      scrollRailToPage(next, { smooth: false });
     });
     document.getElementById("jnyReaderNextBtn").addEventListener("click", () => {
       const total = getJournalPages().length;
       const next = Math.min(total - 1, readerOpenIndex + 1);
       renderReaderPageContent(next, { animateSwap: true });
-      scrollRailToPage(next, { smooth: true });
+      scrollRailToPage(next, { smooth: false });
     });
   }
 
-  function setSummitZoom(zoomed) {
-    isSummitZoomed = Boolean(zoomed);
-    if (jnyWorldLayer) jnyWorldLayer.classList.toggle("is-summit-zoom", isSummitZoomed);
-    if (jnyZoomToggleBtn) {
-      jnyZoomToggleBtn.innerHTML = isSummitZoomed ? "Trail Panorama" : "Summit View";
-    }
+  function openJournalSpread(startPageIdx = 0) {
+    if (!journalOpen || !journalClosed) return;
+    journalClosed.classList.add("hidden");
+    journalOpen.classList.remove("hidden");
+
+    const vid = document.getElementById("journalVideo");
+    if (vid) vid.play().catch(() => {});
+
+    requestAnimationFrame(() => {
+      scrollRailToPage(startPageIdx, { smooth: false });
+      applyPageRailTransforms(0);
+    });
   }
 
-  function toggleCompassMenu(open) {
-    const show = typeof open === "boolean" ? open : jnyCompassMenu.classList.contains("hidden");
-    jnyCompassMenu.classList.toggle("hidden", !show);
-  }
-
-  function openJournalSpread(startStopIdx = 0) {
-    journeyOverlay.classList.remove("hidden");
-    document.body.style.overflow = "hidden";
-    jnyScrollContainer.scrollTop = 0;
-    setSummitZoom(false);
-    toggleCompassMenu(false);
-
-    if (jnyCurtain) {
-      jnyCurtain.classList.remove("is-wiping");
-      void jnyCurtain.offsetWidth;
-      jnyCurtain.classList.add("is-wiping");
-    }
-
-    if (journeyVideo) {
-      journeyVideo.play().catch(() => {});
-    }
-    selectJourneyStop(startStopIdx);
-    requestAnimationFrame(() => applyPageRailTransforms(0));
-  }
-
-  function closeJournalJourney() {
+  function closeJournalSpread() {
+    if (!journalOpen || !journalClosed) return;
     if (!jnyPageReader.classList.contains("hidden")) closeJournalPageReader();
-    toggleCompassMenu(false);
-    journeyOverlay.classList.add("hidden");
-    document.body.style.overflow = "";
-    if (journeyVideo) journeyVideo.pause();
+    journalOpen.classList.add("hidden");
+    journalClosed.classList.remove("hidden");
+    const vid = document.getElementById("journalVideo");
+    if (vid) vid.pause();
   }
 
   document.getElementById("openJournalBtn").addEventListener("click", () => openJournalSpread(0));
-  document.getElementById("closeJournalBtn").addEventListener("click", closeJournalJourney);
-  document.getElementById("jnyFooterExitBtn").addEventListener("click", closeJournalJourney);
-  document.getElementById("jnyBrandBtn").addEventListener("click", () => {
-    jnyScrollContainer.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  document.getElementById("jnyBackToTopBtn").addEventListener("click", () => {
-    jnyScrollContainer.scrollTo({ top: 0, behavior: "smooth" });
-  });
-
-  document.getElementById("jnyPrevStopBtn").addEventListener("click", () => {
-    setSummitZoom(false);
-    selectJourneyStop(activeStopIndex - 1);
-  });
-  document.getElementById("jnyNextStopBtn").addEventListener("click", () => {
-    setSummitZoom(false);
-    selectJourneyStop(activeStopIndex + 1);
-  });
-  document.getElementById("jnyMilestoneCard").addEventListener("click", () => {
-    selectJourneyStop(activeStopIndex, { openReader: true });
-  });
-  document.getElementById("jnyReadChapterBtn").addEventListener("click", () => {
-    selectJourneyStop(activeStopIndex, { scrollToSection: true });
-  });
+  document.getElementById("closeJournalBtn").addEventListener("click", closeJournalSpread);
   document.getElementById("jnyRailPrevBtn").addEventListener("click", () => {
     scrollRailToPage(Math.max(0, activePageIndex - 1), { smooth: true });
   });
@@ -1488,75 +1551,11 @@
     scrollRailToPage(Math.min(total - 1, activePageIndex + 1), { smooth: true });
   });
 
-  journeyOverlay.querySelectorAll("[data-jny-jump]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = document.getElementById(btn.getAttribute("data-jny-jump"));
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
-      journeyOverlay.querySelectorAll("[data-jny-jump]").forEach((b) => b.classList.toggle("is-active", b === btn));
-    });
-  });
-
-  if (jnyZoomToggleBtn) {
-    jnyZoomToggleBtn.addEventListener("click", () => setSummitZoom(!isSummitZoomed));
-  }
-  document.getElementById("jnySummitChar").addEventListener("click", () => {
-    setSummitZoom(!isSummitZoomed);
-    if (!isSummitZoomed) {
-      showToast("Full trail revealed — pick any stop!");
-    } else {
-      showToast("Summit close-up · Plaksha with clear specs!");
-    }
-  });
-
-  document.getElementById("jnyCompassBtn").addEventListener("click", () => toggleCompassMenu());
-  document.getElementById("jnyCompassBackdrop").addEventListener("click", () => toggleCompassMenu(false));
-  document.getElementById("jnyCompassBackBtn").addEventListener("click", () => toggleCompassMenu(false));
-
-  if (jnyMuteToggle && journeyVideo) {
-    jnyMuteToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      journeyVideo.muted = !journeyVideo.muted;
-      if (!journeyVideo.muted) journeyVideo.play().catch(() => {});
-      jnyMuteToggle.textContent = journeyVideo.muted ? "Sound: Off" : "Sound: On";
-    });
-  }
-
   function renderJournalContents() {
-    const JW = DATA.journeyWorld;
-    if (!JW) return;
     const pages = getJournalPages();
+    if (!pages.length) return;
 
-    seedJourneyFireflies();
-
-    document.getElementById("jnyTopNav").innerHTML = JW.stops
-      .map(
-        (s, idx) =>
-          `<button class="jny-trail-pill" type="button" data-jny-stop="${idx}">${escapeHtml(s.code)} ${escapeHtml(s.label)}</button>`
-      )
-      .join("");
-
-    document.getElementById("jnyWaypointsLayer").innerHTML = JW.stops
-      .map(
-        (s, idx) => `
-      <button class="jny-waypoint-dot" type="button" data-jny-stop="${idx}" style="left:${s.pos[0]}%; top:${s.pos[1]}%;" aria-label="Stop ${escapeHtml(s.code)}: ${escapeHtml(s.label)}">
-        <span class="jny-wp-square"></span>
-        <span class="jny-wp-tooltip">${escapeHtml(s.code)} · ${escapeHtml(s.label)}</span>
-      </button>`
-      )
-      .join("");
-
-    document.getElementById("jnyCompassLinks").innerHTML = pages
-      .map(
-        (s, idx) => `
-      <button class="jny-compass-link-row" type="button" data-jny-compass-stop="${idx}">
-        <span class="jny-compass-num">${escapeHtml(s.code)}</span>
-        <span>${escapeHtml(s.label)}</span>
-        <span aria-hidden="true">&rarr;</span>
-      </button>`
-      )
-      .join("");
-
-    document.getElementById("jnyFilterTabs").innerHTML = pages
+    jnyFilterTabs.innerHTML = pages
       .map(
         (s, idx) =>
           `<button class="jny-filter-tab" type="button" role="tab" data-jny-page-tab="${idx}" aria-selected="false">${escapeHtml(s.code)} · ${escapeHtml(s.label)}</button>`
@@ -1566,7 +1565,8 @@
     jnyChaptersList.innerHTML = pages
       .map(
         (p, idx) => `
-      <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
+      <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card ${escapeHtml(p.theme || "theme-intro")}" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
+        <div class="jny-page-art" aria-hidden="true">${getPageThemeArt(p.theme)}</div>
         <div class="jny-page-sheen" aria-hidden="true"></div>
         <div class="jny-page-spine" aria-hidden="true">
           <span></span><span></span><span></span>
@@ -1574,8 +1574,9 @@
         <div class="jny-page-inner">
           <div class="jny-page-top">
             <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
-            <span class="jny-page-date">${escapeHtml(p.period)}</span>
+            <span class="jny-page-date">${escapeHtml(p.dateTag || "")}</span>
           </div>
+          ${p.hasVideo ? buildIntroMediaHtml(false) : ""}
           <div class="jny-page-eyebrow">${escapeHtml(p.label)} · ${escapeHtml(p.org)}</div>
           <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
           <p class="jny-page-summary">${escapeHtml(p.summary)}</p>
@@ -1592,7 +1593,7 @@
           }
 
           <ul class="jny-page-bullets">
-            ${p.highlights.slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+            ${p.highlights.slice(0, p.hasVideo ? 2 : 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
           </ul>
 
           <div class="jny-page-foot">
@@ -1612,64 +1613,9 @@
       )
       .join("");
 
-    document.getElementById("jnyHumanHeading").textContent = JW.human.heading;
-    document.getElementById("jnyHumanParagraphs").innerHTML = JW.human.paragraphs
-      .map((p) => `<p>${escapeHtml(p)}</p>`)
-      .join("");
-
-    document.getElementById("jnyArtifactsList").innerHTML = (DATA.journalLinks || [])
-      .map(
-        (item) => `
-      <div class="jny-vault-item">
-        <div class="jny-vault-main">
-          <span class="jny-vault-badge">${escapeHtml(item.badge)}</span>
-          <div class="jny-vault-name">${escapeHtml(item.title)}</div>
-          <div class="jny-vault-meta">${escapeHtml(item.meta)}</div>
-        </div>
-        <div class="jny-vault-actions">
-          ${item.modalId ? `<button class="jny-mini-btn" type="button" data-open-case="${escapeHtml(item.modalId)}">Story</button>` : ""}
-          <a class="jny-mini-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>
-        </div>
-      </div>`
-      )
-      .join("");
-
-    document.getElementById("jnyCertsList").innerHTML = DATA.certifications
-      .map((c) => {
-        const inner = `
-          <div class="jny-vault-main">
-            <div class="jny-vault-name">${escapeHtml(c.title)}</div>
-            <div class="jny-vault-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div>
-          </div>
-          ${c.url ? `<span class="jny-cert-arrow" aria-hidden="true">&#8599;</span>` : ""}`;
-        return c.url
-          ? `<a class="jny-vault-item jny-vault-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-          : `<div class="jny-vault-item">${inner}</div>`;
-      })
-      .join("");
-
-    journeyOverlay.querySelectorAll("[data-jny-stop]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-jny-stop"));
-        setSummitZoom(false);
-        const scrollToo = btn.classList.contains("jny-trail-pill");
-        selectJourneyStop(idx, { scrollToSection: scrollToo });
-      });
-    });
-
-    journeyOverlay.querySelectorAll("[data-jny-page-tab]").forEach((btn) => {
+    jnyFilterTabs.querySelectorAll("[data-jny-page-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-jny-page-tab"));
-        scrollRailToPage(idx, { smooth: true });
-      });
-    });
-
-    journeyOverlay.querySelectorAll("[data-jny-compass-stop]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.getAttribute("data-jny-compass-stop"));
-        toggleCompassMenu(false);
-        setSummitZoom(false);
-        document.getElementById("jnyChaptersSection").scrollIntoView({ behavior: "smooth", block: "start" });
         scrollRailToPage(idx, { smooth: true });
       });
     });
@@ -1691,10 +1637,9 @@
       });
     });
 
+    wireVideoMuteControls(jnyChaptersList);
     wirePageRailInteractions();
     wireReaderDragAndScroll();
-    bindCaseTriggers(journeyOverlay);
-    selectJourneyStop(0);
     syncActivePageUi(0);
   }
 
@@ -1818,16 +1763,20 @@
   }
 
   document.getElementById("modalBackdrop").addEventListener("click", () => detailModal.classList.add("hidden"));
+  window.addEventListener("resize", () => {
+    if (journalOpen && !journalOpen.classList.contains("hidden")) {
+      applyPageRailTransforms(0);
+    }
+  });
+
   window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!detailModal.classList.contains("hidden")) {
       detailModal.classList.add("hidden");
     } else if (!jnyPageReader.classList.contains("hidden")) {
       closeJournalPageReader();
-    } else if (!jnyCompassMenu.classList.contains("hidden")) {
-      toggleCompassMenu(false);
-    } else if (!journeyOverlay.classList.contains("hidden")) {
-      closeJournalJourney();
+    } else if (journalOpen && !journalOpen.classList.contains("hidden")) {
+      closeJournalSpread();
     }
   });
 
