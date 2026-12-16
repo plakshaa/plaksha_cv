@@ -965,7 +965,7 @@
         lastCharIdx = -1;
         lastPingX = -999;
         charEls.forEach((el) => el.classList.remove("is-hit", "is-near"));
-        if (hudText) hudText.textContent = "SYS · WEB3 :: SENSORS ARMED";
+        if (hudText) hudText.textContent = "SYS · WEB3";
       }
     }
 
@@ -1008,8 +1008,10 @@
       setSensingState(false);
     });
 
+    let rippleResetTimer = null;
     function runRippleActuation() {
       unlockAudioOnce();
+      if (rippleResetTimer) clearTimeout(rippleResetTimer);
       setSensingState(true);
       const r = termBox.getBoundingClientRect();
       charEls.forEach((_, idx) => {
@@ -1020,6 +1022,9 @@
           pulseChar(idx, (idx / charEls.length) * r.width, r.height / 2, 1.05);
         }, idx * 32);
       });
+      rippleResetTimer = setTimeout(() => {
+        if (!termBox.matches(":hover")) setSensingState(false);
+      }, charEls.length * 32 + 260);
     }
 
     termBox.addEventListener("click", runRippleActuation);
