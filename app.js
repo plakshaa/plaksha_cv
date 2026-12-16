@@ -860,7 +860,7 @@
     }
     return `
       <div class="mockup-frame">
-        <div class="mock-row"><strong>NAT Public Goods</strong><span class="mock-pill">Founder &amp; CEO</span></div>
+        <div class="mock-row"><strong>NAT Public Goods</strong><span class="mock-pill">Founder · '23–'24</span></div>
         <div class="mock-row"><span>Design -> Live MVP</span><span>Figma + Web</span></div>
         <div class="mock-row"><span>Program Evaluations</span><strong>+30% Success</strong></div>
       </div>`;
