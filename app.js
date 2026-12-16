@@ -116,76 +116,339 @@
     ctx.restore();
   }
 
-  const skillBills = [];
-  function spawnSkillBills(ox, oy, count = 24, skillLabel = null) {
-    let pool = DATA.skillBills;
+  // ==================== 3D SUNLIGHT SKILL DROPLETS + RAINBOW EFFECT ====================
+  const skillDroplets = [];
+  const rainStreaks = [];
+  const activeRainbows = [];
+  let skillRainClickCount = 0;
+  let pendingRainbowRainTimer = null;
+
+  function hexToRgba(hex, alpha = 1) {
+    const clean = String(hex || "#7C3AED").replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+    const n = parseInt(full, 16);
+    if (Number.isNaN(n)) return `rgba(124, 58, 237, ${alpha})`;
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  }
+
+  function compactSkillText(label) {
+    const s = String(label || "").trim();
+    if (s.length <= 20) return s;
+    const parenIdx = s.indexOf(" (");
+    if (parenIdx > 3) return s.slice(0, parenIdx);
+    return `${s.slice(0, 18)}…`;
+  }
+
+  function buildDropletPool(skillLabel = null) {
     if (skillLabel) {
-      const m = DATA.skillBills.filter((b) => b.label.toLowerCase() === skillLabel.toLowerCase());
-      pool = m.length
-        ? m
-        : [{ label: skillLabel.toUpperCase(), code: "SKL-01", value: "500", bg: "#F2ECFF", border: "#7C3AED", ink: "#4C1D95" }];
+      let tint = "#38bdf8";
+      for (const g of DATA.skillGroups || []) {
+        if (g.items.some((it) => it.toLowerCase() === skillLabel.toLowerCase())) {
+          tint = g.accent;
+          break;
+        }
+      }
+      return [{ label: compactSkillText(skillLabel), tint }];
     }
 
-    for (let i = 0; i < count; i++) {
-      const sk = pool[Math.floor(Math.random() * pool.length)];
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
-      const spd = 4.5 + Math.random() * 9.5;
-      skillBills.push({
-        x: ox + (Math.random() - 0.5) * 30,
-        y: oy + (Math.random() - 0.5) * 20,
-        vx: Math.cos(angle) * spd + (Math.random() - 0.5) * 3,
-        vy: Math.sin(angle) * spd - 2,
-        rot: (Math.random() - 0.5) * 0.6,
-        rotV: (Math.random() - 0.5) * 0.08,
+    const list = [];
+    const seen = new Set();
+    for (const g of DATA.skillGroups || []) {
+      for (const item of g.items || []) {
+        const text = compactSkillText(item);
+        const key = text.toLowerCase();
+        if (!seen.has(key)) {
+          seen.add(key);
+          list.push({ label: text, tint: g.accent || "#7c3aed" });
+        }
+      }
+    }
+    if (!list.length) {
+      for (const b of DATA.skillBills || []) {
+        list.push({ label: b.label, tint: b.border || "#7c3aed" });
+      }
+    }
+    return list;
+  }
+
+  function spawnRainbowArc() {
+    activeRainbows.push({
+      life: 0,
+      sweepFrames: 42,
+      holdFrames: 185,
+      fadeFrames: 55,
+      sparkles: Array.from({ length: 18 }, () => ({
+        t: 0.06 + Math.random() * 0.88,
+        bandOffset: (Math.random() - 0.5) * 44,
         phase: Math.random() * Math.PI * 2,
-        tumble: Math.random() * Math.PI * 2,
-        life: 0,
-        maxLife: 165 + Math.random() * 75,
-        sk,
+        size: 1.8 + Math.random() * 2.5,
+      })),
+    });
+    fxCanvas.dataset.rainbowActive = "1";
+  }
+
+  function spawnSkillBills(ox = viewW / 2, oy = -30, count = 34, skillLabel = null, options = {}) {
+    const pool = buildDropletPool(skillLabel);
+    const total = skillLabel ? Math.max(count, 10) : Math.max(count, pool.length);
+    const ordered = [...pool].sort(() => Math.random() - 0.5);
+    const fullSky = !skillLabel || options.fullSky;
+    const minX = fullSky ? 54 : Math.max(54, ox - 180);
+    const maxX = fullSky ? Math.max(120, viewW - 54) : Math.min(viewW - 54, ox + 180);
+    const spanX = Math.max(80, maxX - minX);
+
+    ctx.save();
+    ctx.font = "700 10.5px 'Inter', sans-serif";
+
+    for (let i = 0; i < total; i++) {
+      const sk = ordered[i % ordered.length];
+      const textW = ctx.measureText(sk.label).width;
+      const rx = Math.max(25, Math.min(72, textW * 0.56 + 16));
+      const botR = Math.max(22, rx * 0.84);
+      const topH = rx * 1.28 + 10;
+
+      const slotX = minX + ((i + 0.5) / total) * spanX + (Math.random() - 0.5) * 65;
+      const clampedX = Math.max(rx + 12, Math.min(viewW - rx - 12, slotX));
+      const startY = -topH - 20 - Math.random() * (viewH * 0.52) - (i / total) * 240;
+
+      skillDroplets.push({
+        x: clampedX,
+        y: startY,
+        vx: -0.25 + (Math.random() - 0.5) * 0.45,
+        vy: 3.4 + Math.random() * 2.6,
+        maxVy: 6.4 + Math.random() * 3.0,
+        rx,
+        botR,
+        topH,
+        swayPhase: Math.random() * Math.PI * 2,
+        shimmer: Math.random() * Math.PI * 2,
+        sunBoost: Boolean(options.sunBoost),
+        label: sk.label,
+        tint: sk.tint,
       });
+    }
+
+    for (let j = 0; j < Math.round(total * 0.9); j++) {
+      rainStreaks.push({
+        x: Math.random() * viewW,
+        y: -40 - Math.random() * (viewH * 0.7),
+        len: 14 + Math.random() * 22,
+        vy: 11 + Math.random() * 7,
+        vx: -0.9,
+        alpha: 0.25 + Math.random() * 0.35,
+      });
+    }
+    ctx.restore();
+  }
+
+  function triggerRainButtonEffect(sourceEl) {
+    skillRainClickCount += 1;
+    fxCanvas.dataset.rainClicks = String(skillRainClickCount);
+    const r = sourceEl ? sourceEl.getBoundingClientRect() : { left: viewW / 2, width: 0, top: 40 };
+    const ox = r.left + r.width / 2;
+
+    if (skillRainClickCount > 3) {
+      if (pendingRainbowRainTimer) clearTimeout(pendingRainbowRainTimer);
+      spawnRainbowArc();
+      showToast("Rainbow appeared! Now watch the sunlit skill rain...");
+      pendingRainbowRainTimer = setTimeout(() => {
+        spawnSkillBills(ox, -30, 42, null, { fullSky: true, sunBoost: true });
+      }, 760);
+    } else {
+      spawnSkillBills(ox, -30, 34, null, { fullSky: true });
+      if (skillRainClickCount === 3) {
+        showToast("Click one more time for a rainbow surprise!");
+      } else {
+        showToast("Sunlight & skill droplets raining down!");
+      }
     }
   }
 
-  function drawBill(b) {
-    const fade = b.life > b.maxLife * 0.72 ? Math.max(0, 1 - (b.life - b.maxLife * 0.72) / (b.maxLife * 0.28)) : 1;
-    const flipY = 0.4 + 0.6 * Math.abs(Math.cos(b.tumble));
+  function drawRainbow(rb, t) {
+    const totalFrames = rb.sweepFrames + rb.holdFrames + rb.fadeFrames;
+    const sweep = Math.min(1, rb.life / rb.sweepFrames);
+    let alpha = 1;
+    if (rb.life > rb.sweepFrames + rb.holdFrames) {
+      alpha = Math.max(0, 1 - (rb.life - rb.sweepFrames - rb.holdFrames) / rb.fadeFrames);
+    }
+    if (alpha <= 0.01) return;
+
+    const cx = viewW * 0.5;
+    const cy = Math.min(viewH * 0.62, 520);
+    const baseRadius = Math.min(viewW * 0.44, viewH * 0.48, 420);
+    const startAng = Math.PI * 1.06;
+    const endAng = startAng + Math.PI * 0.88 * (1 - Math.pow(1 - sweep, 2.2));
+    const bands = [
+      "rgba(248, 113, 113, 0.38)",
+      "rgba(251, 146, 60, 0.38)",
+      "rgba(250, 204, 21, 0.36)",
+      "rgba(74, 222, 128, 0.35)",
+      "rgba(56, 189, 248, 0.38)",
+      "rgba(129, 140, 248, 0.38)",
+      "rgba(192, 132, 252, 0.42)",
+    ];
 
     ctx.save();
-    ctx.globalAlpha = fade;
-    ctx.translate(b.x, b.y);
-    ctx.rotate(b.rot);
-    ctx.scale(1, flipY);
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = "round";
 
-    const w = 132;
-    const h = 58;
-    ctx.fillStyle = "rgba(31, 22, 51, 0.12)";
+    // Soft atmospheric sunlit glow behind rainbow
+    const glowGrad = ctx.createRadialGradient(cx, cy - baseRadius * 0.4, baseRadius * 0.6, cx, cy, baseRadius * 1.12);
+    glowGrad.addColorStop(0, "rgba(254, 249, 195, 0.14)");
+    glowGrad.addColorStop(0.55, "rgba(196, 181, 253, 0.12)");
+    glowGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = glowGrad;
     ctx.beginPath();
-    ctx.roundRect(-w / 2 + 2, -h / 2 + 4, w, h, 8);
+    ctx.arc(cx, cy, baseRadius * 1.15, Math.PI, 0);
     ctx.fill();
 
-    ctx.fillStyle = b.sk.bg;
-    ctx.beginPath();
-    ctx.roundRect(-w / 2, -h / 2, w, h, 8);
-    ctx.fill();
+    bands.forEach((col, i) => {
+      const r = baseRadius - i * 8.5;
+      if (r <= 20) return;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, startAng, endAng);
+      ctx.stroke();
+    });
 
-    ctx.strokeStyle = b.sk.border;
+    // Sunlight prism sparkles glinting along the rainbow arc
+    for (const sp of rb.sparkles) {
+      if (sp.t > sweep) continue;
+      const ang = startAng + (Math.PI * 0.88) * sp.t;
+      const sr = baseRadius - 26 + sp.bandOffset;
+      const sx = cx + Math.cos(ang) * sr;
+      const sy = cy + Math.sin(ang) * sr;
+      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.1 + sp.phase));
+      ctx.fillStyle = `rgba(255, 255, 255, ${0.85 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, sp.size * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+    return rb.life < totalFrames;
+  }
+
+  function traceDropletPath(rx, botR, topH) {
+    ctx.beginPath();
+    ctx.moveTo(0, -topH);
+    ctx.bezierCurveTo(rx * 0.32, -topH * 0.44, rx, -botR * 0.38, rx, 0);
+    ctx.bezierCurveTo(rx, botR * 0.72, rx * 0.52, botR, 0, botR);
+    ctx.bezierCurveTo(-rx * 0.52, botR, -rx, botR * 0.72, -rx, 0);
+    ctx.bezierCurveTo(-rx, -botR * 0.38, -rx * 0.32, -topH * 0.44, 0, -topH);
+    ctx.closePath();
+  }
+
+  function drawDroplet(d, t) {
+    const fadeBottom = d.y > viewH - 90 ? Math.max(0, 1 - (d.y - (viewH - 90)) / 130) : 1;
+    if (fadeBottom <= 0.02) return;
+
+    const tilt = Math.max(-0.14, Math.min(0.14, -d.vx * 0.08));
+    const glintPulse = 0.72 + 0.28 * Math.sin(t * 0.14 + d.shimmer);
+    const { rx, botR, topH } = d;
+
+    ctx.save();
+    ctx.globalAlpha = fadeBottom;
+    ctx.translate(d.x, d.y);
+    ctx.rotate(tilt);
+
+    // 1. Subtle wake mist above falling drop
+    const wakeGrad = ctx.createLinearGradient(0, -topH - 18, 0, -topH + 2);
+    wakeGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+    wakeGrad.addColorStop(1, "rgba(186, 230, 253, 0.55)");
+    ctx.strokeStyle = wakeGrad;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.roundRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 6);
+    ctx.moveTo(0, -topH - 18);
+    ctx.lineTo(0, -topH);
     ctx.stroke();
 
-    ctx.fillStyle = b.sk.border;
-    ctx.font = "600 8px 'JetBrains Mono', monospace";
-    ctx.textAlign = "left";
-    ctx.fillText(`★${b.sk.value}`, -w / 2 + 8, -h / 2 + 14);
-    ctx.textAlign = "right";
-    ctx.fillText(b.sk.code, w / 2 - 8, h / 2 - 8);
+    // 2. Soft drop shadow beneath crystal water drop
+    ctx.save();
+    ctx.translate(3, 6);
+    traceDropletPath(rx, botR, topH);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+    ctx.fill();
+    ctx.restore();
 
-    ctx.fillStyle = b.sk.ink;
+    // 3. Translucent 3D spherical water fill
+    traceDropletPath(rx, botR, topH);
+    const bodyGrad = ctx.createRadialGradient(-rx * 0.3, -botR * 0.25, 2, rx * 0.08, botR * 0.15, Math.max(rx, topH) * 1.15);
+    bodyGrad.addColorStop(0, "rgba(255, 255, 255, 0.94)");
+    bodyGrad.addColorStop(0.28, "rgba(224, 242, 254, 0.86)");
+    bodyGrad.addColorStop(0.68, hexToRgba(d.tint, 0.28));
+    bodyGrad.addColorStop(1, "rgba(56, 189, 248, 0.56)");
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Clip interior lighting reflections & caustic bounce
+    ctx.save();
+    traceDropletPath(rx, botR, topH);
+    ctx.clip();
+
+    // 4. Lower-right focused sunlight caustic refraction bounce
+    const causticGrad = ctx.createRadialGradient(rx * 0.22, botR * 0.52, 2, rx * 0.18, botR * 0.45, rx * 0.88);
+    causticGrad.addColorStop(0, d.sunBoost ? "rgba(254, 249, 195, 0.92)" : "rgba(254, 249, 195, 0.72)");
+    causticGrad.addColorStop(0.45, "rgba(186, 230, 253, 0.5)");
+    causticGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = causticGrad;
+    ctx.fillRect(-rx - 4, -topH - 4, rx * 2 + 8, topH + botR + 8);
+
+    // Bottom bright inner meniscus highlight arc
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, botR * 0.08, rx * 0.76, Math.PI * 0.16, Math.PI * 0.78);
+    ctx.stroke();
+
+    // 5. Primary top-left sunlight specular reflection ellipse
+    ctx.save();
+    ctx.translate(-rx * 0.36, -botR * 0.2);
+    ctx.rotate(-0.52);
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * glintPulse})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, Math.max(4.5, rx * 0.22), Math.max(2.6, botR * 0.11), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Crisp sun-glint diamond sparkle near top curve
+    const gx = -rx * 0.22;
+    const gy = -botR * 0.48;
+    const gs = (d.sunBoost ? 5.2 : 4.0) * glintPulse;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.98)";
+    ctx.beginPath();
+    ctx.moveTo(gx, gy - gs);
+    ctx.quadraticCurveTo(gx, gy, gx + gs, gy);
+    ctx.quadraticCurveTo(gx, gy, gx, gy + gs);
+    ctx.quadraticCurveTo(gx, gy, gx - gs, gy);
+    ctx.quadraticCurveTo(gx, gy, gx, gy - gs);
+    ctx.fill();
+
+    // Subtle upper-right secondary rim glint
+    ctx.fillStyle = "rgba(254, 243, 199, 0.65)";
+    ctx.beginPath();
+    ctx.arc(rx * 0.42, -botR * 0.18, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Crisp outer glass edge
+    traceDropletPath(rx, botR, topH);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.86)";
+    ctx.lineWidth = 1.35;
+    ctx.stroke();
+
+    // 6. Skill text cleanly suspended inside the water droplet belly
+    ctx.font = `700 ${d.label.length > 14 ? 9.5 : 10.5}px 'Inter', sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `700 ${b.sk.label.length > 12 ? 9 : 11}px 'Inter', sans-serif`;
-    ctx.fillText(b.sk.label, 0, 0);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.82)";
+    ctx.lineWidth = 2.8;
+    ctx.strokeText(d.label, 0, 2);
+    ctx.fillStyle = "#1e1b4b";
+    ctx.fillText(d.label, 0, 2);
+
     ctx.restore();
   }
 
@@ -193,6 +456,33 @@
   function animateFx() {
     tick += 1;
     ctx.clearRect(0, 0, viewW, viewH);
+
+    // Luminous rainbows (appear first on > 3 clicks!)
+    for (let i = activeRainbows.length - 1; i >= 0; i--) {
+      const rb = activeRainbows[i];
+      rb.life += 1;
+      const alive = drawRainbow(rb, tick);
+      if (!alive) activeRainbows.splice(i, 1);
+    }
+    if (fxCanvas.dataset.rainbowActive === "1" && activeRainbows.length === 0) {
+      fxCanvas.dataset.rainbowActive = "0";
+    }
+
+    // Background glistening rain streaks
+    for (let i = rainStreaks.length - 1; i >= 0; i--) {
+      const rs = rainStreaks[i];
+      rs.x += rs.vx;
+      rs.y += rs.vy;
+      ctx.save();
+      ctx.strokeStyle = `rgba(186, 230, 253, ${rs.alpha})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(rs.x, rs.y);
+      ctx.lineTo(rs.x - rs.vx * 1.4, rs.y - rs.len);
+      ctx.stroke();
+      ctx.restore();
+      if (rs.y > viewH + 50) rainStreaks.splice(i, 1);
+    }
 
     // Gentle side butterflies
     for (const b of butterflies) {
@@ -204,20 +494,15 @@
       drawButterfly(b, tick);
     }
 
-    // Fluttering skill banknotes
-    for (let i = skillBills.length - 1; i >= 0; i--) {
-      const b = skillBills[i];
-      b.life += 1;
-      b.phase += 0.1;
-      b.tumble += 0.08;
-      b.vy += 0.14;
-      b.vx *= 0.985;
-      b.vy *= 0.985;
-      b.x += b.vx + Math.sin(b.phase) * 1.3;
-      b.y += b.vy;
-      b.rot += b.rotV;
-      drawBill(b);
-      if (b.life >= b.maxLife || b.y > viewH + 100) skillBills.splice(i, 1);
+    // Falling 3D sunlight-glistening skill droplets
+    for (let i = skillDroplets.length - 1; i >= 0; i--) {
+      const d = skillDroplets[i];
+      d.swayPhase += 0.05;
+      d.vy = Math.min(d.maxVy, d.vy + 0.085);
+      d.x += d.vx + Math.sin(d.swayPhase) * 0.22;
+      d.y += d.vy;
+      drawDroplet(d, tick);
+      if (d.y - d.topH > viewH + 40) skillDroplets.splice(i, 1);
     }
 
     requestAnimationFrame(animateFx);
@@ -340,8 +625,7 @@
         const prop = DATA.deskProps[Number(btn.getAttribute("data-prop-idx"))];
         if (!prop) return;
         if (prop.action === "rain") {
-          const r = btn.getBoundingClientRect();
-          spawnSkillBills(r.left + r.width / 2, r.top, 26);
+          triggerRainButtonEffect(btn);
         } else if (prop.action === "friend") {
           openFriendModal(prop.target);
         } else if (prop.action === "case") {
@@ -464,7 +748,7 @@
     bindCaseTriggers(archiveGrid);
   }
 
-  // ==================== FULL-SCREEN INTERACTIVE JOURNAL JOURNEY (OORJA KAPOOR INSPIRED) ====================
+  // ==================== FULL-SCREEN INTERACTIVE JOURNAL JOURNEY (OORJA + AASHISH PAGE MOTION) ====================
   const journeyOverlay = document.getElementById("journeyOverlay");
   const jnyCurtain = document.getElementById("jnyCurtain");
   const jnyScrollContainer = document.getElementById("jnyScrollContainer");
@@ -475,8 +759,33 @@
   const jnyMuteToggle = document.getElementById("jnyMuteToggle");
   const jnyZoomToggleBtn = document.getElementById("jnyZoomToggleBtn");
 
+  // Horizontal Page Rail & FLIP Reader Elements
+  const jnyPageViewport = document.getElementById("jnyPageViewport");
+  const jnyChaptersList = document.getElementById("jnyChaptersList");
+  const jnyPageReadout = document.getElementById("jnyPageReadout");
+  const jnyPageReader = document.getElementById("jnyPageReader");
+  const jnyReaderBackdrop = document.getElementById("jnyReaderBackdrop");
+  const jnyReaderSheet = document.getElementById("jnyReaderSheet");
+  const jnyReaderHandle = document.getElementById("jnyReaderHandle");
+  const jnyReaderScroll = document.getElementById("jnyReaderScroll");
+  const jnyReaderPaper = document.getElementById("jnyReaderPaper");
+  const jnyReaderToc = document.getElementById("jnyReaderToc");
+  const jnyReaderCounter = document.getElementById("jnyReaderCounter");
+  const jnyMobileTocPill = document.getElementById("jnyMobileTocPill");
+  const jnyMobileTocMenu = document.getElementById("jnyMobileTocMenu");
+  const jnyMobileTocLabel = document.getElementById("jnyMobileTocLabel");
+  const jnyMobileRingFg = document.getElementById("jnyMobileRingFg");
+
   let activeStopIndex = 0;
+  let activePageIndex = 0;
   let isSummitZoomed = false;
+  let railTargetX = 0;
+  let railAnimId = null;
+  let railPrevX = 0;
+  let railVelocity = 0;
+  let suppressCardClick = false;
+  let readerOpenIndex = 0;
+  let readerClosing = false;
 
   const JNY_ICONS = {
     laptop: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="10" y="6" width="44" height="30" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="2"/><rect x="4" y="38" width="56" height="7" rx="3.5" fill="#ddd6fe"/><circle cx="24" cy="20" r="4" fill="#db2777"/><circle cx="38" cy="18" r="3.5" fill="#f59e0b"/><path d="M18 28 h14" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/></svg>`,
@@ -484,7 +793,39 @@
     research: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="14" y="5" width="36" height="42" rx="6" fill="#fcfbff" stroke="#a78bfa" stroke-width="2"/><path d="M22 16 H42 M22 23 H38 M22 30 H34" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="8" fill="#f97316"/><path d="M41 36 l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     figma: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="18" y="4" width="14" height="14" rx="7" fill="#f97316"/><rect x="32" y="4" width="14" height="14" rx="7" fill="#fb7185"/><rect x="18" y="18" width="14" height="14" rx="7" fill="#a855f7"/><circle cx="39" cy="25" r="7" fill="#38bdf8"/><path d="M18 39 a7 7 0 0 1 7-7 h7 v7 a7 7 0 1 1-14 0z" fill="#34d399"/></svg>`,
     specs: `<svg viewBox="0 0 88 40" width="68" height="32" fill="none"><rect x="4" y="6" width="32" height="24" rx="7" fill="rgba(255,255,255,0.22)" stroke="#f5f3ff" stroke-width="2.6"/><path d="M36 16 C40 13 48 13 52 16" stroke="#f5f3ff" stroke-width="2.5" stroke-linecap="round"/><rect x="52" y="6" width="32" height="24" rx="7" fill="rgba(255,255,255,0.22)" stroke="#f5f3ff" stroke-width="2.6"/><path d="M12 13 L20 21 M60 13 L68 21" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/></svg>`,
+    vault: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="12" y="8" width="40" height="36" rx="7" fill="#fdf2f8" stroke="#ec4899" stroke-width="2"/><path d="M22 20 H42 M22 28 H36" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/><circle cx="42" cy="34" r="6" fill="#10b981"/></svg>`,
   };
+
+  function getJournalPages() {
+    const JW = DATA.journeyWorld;
+    if (!JW) return [];
+    const vaultPage = {
+      id: "vault",
+      code: "06",
+      label: "Artifacts & Certs",
+      cardTitle: "Links & Certs",
+      cardHint: "Figma, FigJam, GitHub & 8 Credentials →",
+      icon: "vault",
+      period: "2023 – 2026 Vault",
+      org: "Figma Community (@designershefi) · Coursera · SheFi · IEEE",
+      headline: "Design Files, FigJam Boards & Verified Credentials",
+      summary:
+        "All interactive design files, research artifacts, code repositories, and Coursera / Web3 / BI certifications tucked into the final notebook spread.",
+      highlights: [
+        "Client & Portfolio Figma files: FST Client Website (Sphere3Verse), Personal Portfolio UX Case Study, and @designershefi profile.",
+        "UX Research & Engineering: Solene Personality & Empathy Mapping (FigJam) and Programming Pathshala Website-MERN repository.",
+        "Verified Credentials: 5 Coursera UI/UX & Brand certificates, SheFi Season 13 Scholarship, IEEE Xplore Author & Google/Tableau Analytics.",
+      ],
+      metrics: [
+        { v: "5 Links", k: "Figma & GitHub" },
+        { v: "8 Certs", k: "UX, Web3 & BI" },
+        { v: "Live", k: "plaksha.cv" },
+      ],
+      links: (DATA.journalLinks || []).slice(0, 3).map((l, i) => ({ label: l.title, url: l.url, primary: i === 0 })),
+      isVault: true,
+    };
+    return [...JW.stops, vaultPage];
+  }
 
   function seedJourneyFireflies() {
     const ffEl = document.getElementById("jnyFireflies");
@@ -500,6 +841,24 @@
           `<span class="jny-firefly" style="left:${x}%; top:${y}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></span>`
       )
       .join("");
+  }
+
+  function syncActivePageUi(pageIdx) {
+    const pages = getJournalPages();
+    if (!pages.length) return;
+    const idx = Math.max(0, Math.min(pageIdx, pages.length - 1));
+    activePageIndex = idx;
+    if (jnyPageReadout) jnyPageReadout.textContent = `Page ${pages[idx].code} / 0${pages.length}`;
+
+    document.querySelectorAll(".jny-filter-tab").forEach((tab, tIdx) => {
+      const match = tIdx === idx;
+      tab.classList.toggle("is-active", match);
+      tab.setAttribute("aria-selected", match ? "true" : "false");
+    });
+
+    document.querySelectorAll(".jny-page-card").forEach((card, cIdx) => {
+      card.classList.toggle("is-center-active", cIdx === idx);
+    });
   }
 
   function selectJourneyStop(index, options = {}) {
@@ -521,22 +880,539 @@
       jnyTrailStar.style.top = `${stop.pos[1]}%`;
     }
 
-    document.querySelectorAll("[data-jny-stop]").forEach((el) => {
+    document.querySelectorAll(".jny-trail-pill, .jny-waypoint-dot").forEach((el) => {
       const match = Number(el.getAttribute("data-jny-stop")) === idx;
       el.classList.toggle("is-active", match);
-      if (el.getAttribute("role") === "tab") {
-        el.setAttribute("aria-selected", match ? "true" : "false");
+    });
+
+    if (options.syncRail !== false) {
+      scrollRailToPage(idx, { smooth: true });
+    }
+    if (options.scrollToSection) {
+      document.getElementById("jnyChaptersSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      scrollRailToPage(idx, { smooth: true });
+    }
+    if (options.openReader) {
+      document.getElementById("jnyChaptersSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => openJournalPageReader(idx, document.querySelector(`.jny-page-card[data-page-idx="${idx}"]`)), 220);
+    }
+  }
+
+  // ==================== SMOOTH CURVED PAGE RAIL PHYSICS (AASHISH METHANI STYLE) ====================
+  function clampVal(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function applyPageRailTransforms(vel = 0) {
+    if (!jnyPageViewport) return;
+    const cards = Array.from(jnyChaptersList.querySelectorAll(".jny-page-card"));
+    if (!cards.length) return;
+
+    const vpRect = jnyPageViewport.getBoundingClientRect();
+    const vpCenter = vpRect.left + vpRect.width / 2;
+    const isDesktop = window.innerWidth > 900 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const velTumble = clampVal(Math.tanh(vel / 36) * 6.5, -6.5, 6.5);
+
+    let closestIdx = 0;
+    let minDist = Infinity;
+
+    cards.forEach((card, idx) => {
+      const r = card.getBoundingClientRect();
+      const cardCenter = r.left + r.width / 2;
+      const dist = Math.abs(cardCenter - vpCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+
+      if (isDesktop) {
+        const d = clampVal((cardCenter - vpCenter) / Math.max(vpRect.width * 0.48, 320), -1.6, 1.6);
+        const ry = clampVal(-d * 17 - velTumble * Math.sign(d || 1) * 0.45, -24, 24);
+        const tz = -Math.abs(d) * 52;
+        const sc = 1 - Math.min(Math.abs(d) * 0.085, 0.14);
+        const op = 1 - Math.min(Math.abs(d) * 0.22, 0.38);
+        card.style.setProperty("--curve-ry", `${ry.toFixed(2)}deg`);
+        card.style.setProperty("--curve-tz", `${tz.toFixed(1)}px`);
+        card.style.setProperty("--curve-scale", sc.toFixed(3));
+        card.style.opacity = op.toFixed(3);
+      } else {
+        const d = clampVal(Math.abs(cardCenter - vpCenter) / Math.max(vpRect.width * 0.65, 220), 0, 1.3);
+        card.style.setProperty("--curve-ry", "0deg");
+        card.style.setProperty("--curve-tz", "0px");
+        card.style.setProperty("--curve-scale", (1 - d * 0.05).toFixed(3));
+        card.style.opacity = (1 - d * 0.16).toFixed(3);
       }
     });
 
-    document.querySelectorAll(".jny-chapter-card").forEach((card, cIdx) => {
-      card.classList.toggle("is-active", cIdx === idx);
+    if (closestIdx !== activePageIndex) {
+      syncActivePageUi(closestIdx);
+      if (closestIdx < DATA.journeyWorld.stops.length && closestIdx !== activeStopIndex) {
+        selectJourneyStop(closestIdx, { syncRail: false });
+      }
+    }
+  }
+
+  function stepRailPhysics() {
+    if (!jnyPageViewport) {
+      railAnimId = null;
+      return;
+    }
+    const maxScroll = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
+    railTargetX = clampVal(railTargetX, 0, maxScroll);
+    const diff = railTargetX - jnyPageViewport.scrollLeft;
+
+    if (Math.abs(diff) > 0.6) {
+      const next = jnyPageViewport.scrollLeft + diff * 0.16;
+      railVelocity = next - railPrevX;
+      railPrevX = next;
+      jnyPageViewport.scrollLeft = next;
+      applyPageRailTransforms(railVelocity);
+      railAnimId = requestAnimationFrame(stepRailPhysics);
+    } else {
+      jnyPageViewport.scrollLeft = railTargetX;
+      railVelocity = 0;
+      applyPageRailTransforms(0);
+      railAnimId = null;
+    }
+  }
+
+  function startRailGlide() {
+    if (!railAnimId) {
+      railPrevX = jnyPageViewport.scrollLeft;
+      railAnimId = requestAnimationFrame(stepRailPhysics);
+    }
+  }
+
+  function scrollRailToPage(pageIdx, { smooth = true } = {}) {
+    if (!jnyPageViewport) return;
+    const cards = jnyChaptersList.querySelectorAll(".jny-page-card");
+    const targetCard = cards[pageIdx];
+    if (!targetCard) return;
+
+    const targetLeft =
+      targetCard.offsetLeft - (jnyPageViewport.clientWidth - targetCard.offsetWidth) / 2;
+    const maxScroll = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
+    railTargetX = clampVal(targetLeft, 0, maxScroll);
+    syncActivePageUi(pageIdx);
+
+    if (smooth) {
+      startRailGlide();
+    } else {
+      jnyPageViewport.scrollLeft = railTargetX;
+      applyPageRailTransforms(0);
+    }
+  }
+
+  function wirePageRailInteractions() {
+    if (!jnyPageViewport || jnyPageViewport.dataset.wired) return;
+    jnyPageViewport.dataset.wired = "1";
+
+    // Native scroll sync (trackpads & mobile touch swipe)
+    jnyPageViewport.addEventListener("scroll", () => {
+      if (!railAnimId) {
+        railTargetX = jnyPageViewport.scrollLeft;
+        const vel = jnyPageViewport.scrollLeft - railPrevX;
+        railPrevX = jnyPageViewport.scrollLeft;
+        applyPageRailTransforms(vel);
+      }
     });
 
-    if (options.scrollToChapter) {
-      const targetCard = document.getElementById(`jny-chapter-${stop.id}`);
-      if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    // Vertical mouse wheel -> smooth horizontal page glide (only while rail has room!)
+    jnyPageViewport.addEventListener(
+      "wheel",
+      (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        const max = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
+        if (max <= 2) return;
+        const goingRight = e.deltaY > 0;
+        const atRightEdge = railTargetX >= max - 4;
+        const atLeftEdge = railTargetX <= 4;
+        if ((goingRight && !atRightEdge) || (!goingRight && !atLeftEdge)) {
+          e.preventDefault();
+          railTargetX = clampVal(railTargetX + e.deltaY * 1.15, 0, max);
+          startRailGlide();
+        }
+      },
+      { passive: false }
+    );
+
+    // Desktop weighted pointer click-drag horizontal panning
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let isDragging = false;
+    let lastClientX = 0;
+    let lastDragVel = 0;
+
+    jnyPageViewport.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      lastClientX = e.clientX;
+      dragStartScroll = jnyPageViewport.scrollLeft;
+      lastDragVel = 0;
+      if (railAnimId) {
+        cancelAnimationFrame(railAnimId);
+        railAnimId = null;
+      }
+      jnyPageViewport.classList.add("is-dragging");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 7) suppressCardClick = true;
+      lastDragVel = e.clientX - lastClientX;
+      lastClientX = e.clientX;
+      const max = Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth);
+      const next = clampVal(dragStartScroll - dx, 0, max);
+      jnyPageViewport.scrollLeft = next;
+      railTargetX = next;
+      applyPageRailTransforms(-lastDragVel);
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!isDragging) return;
+      isDragging = false;
+      jnyPageViewport.classList.remove("is-dragging");
+      if (Math.abs(lastDragVel) > 2) {
+        railTargetX = clampVal(jnyPageViewport.scrollLeft - lastDragVel * 7, 0, Math.max(0, jnyPageViewport.scrollWidth - jnyPageViewport.clientWidth));
+        startRailGlide();
+      } else {
+        applyPageRailTransforms(0);
+      }
+      setTimeout(() => {
+        suppressCardClick = false;
+      }, 90);
+    });
+
+    // Desktop 3D micro-tilt on Journal Page cards (±2.8deg + specular paper glint)
+    if (window.matchMedia("(pointer: fine)").matches) {
+      jnyChaptersList.querySelectorAll(".jny-page-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          if (isDragging) return;
+          const r = card.getBoundingClientRect();
+          const nx = clampVal((e.clientX - r.left) / r.width - 0.5, -0.5, 0.5);
+          const ny = clampVal((e.clientY - r.top) / r.height - 0.5, -0.5, 0.5);
+          card.style.setProperty("--tilt-x", `${(-ny * 5.2).toFixed(2)}deg`);
+          card.style.setProperty("--tilt-y", `${(nx * 5.6).toFixed(2)}deg`);
+          card.style.setProperty("--hover-scale", "1.018");
+          card.style.setProperty("--sheen-x", `${((nx + 0.5) * 100).toFixed(1)}%`);
+          card.style.setProperty("--sheen-y", `${((ny + 0.5) * 100).toFixed(1)}%`);
+        });
+        card.addEventListener("pointerleave", () => {
+          card.style.setProperty("--tilt-x", "0deg");
+          card.style.setProperty("--tilt-y", "0deg");
+          card.style.setProperty("--hover-scale", "1");
+        });
+      });
     }
+  }
+
+  // ==================== FLIP CARD-TO-PAGE READER + RUBBER-BAND DISMISS ====================
+  function renderReaderPageContent(pageIdx, { animateSwap = false } = {}) {
+    const pages = getJournalPages();
+    const p = pages[pageIdx];
+    if (!p) return;
+    readerOpenIndex = pageIdx;
+    jnyReaderCounter.textContent = `p. ${p.code} / 0${pages.length}`;
+    document.getElementById("jnyReaderPrevBtn").disabled = pageIdx === 0;
+    document.getElementById("jnyReaderNextBtn").disabled = pageIdx === pages.length - 1;
+
+    const secs = [
+      { id: "r-sec-01", num: "01", label: "Overview" },
+      { id: "r-sec-02", num: "02", label: p.isVault ? "Artifacts & Figma" : "Storyline & Highlights" },
+      { id: "r-sec-03", num: "03", label: p.processSteps ? "Creation Process" : p.isVault ? "Credentials" : "Impact Metrics" },
+      { id: "r-sec-04", num: "04", label: "Links & Notes" },
+    ];
+
+    jnyReaderToc.innerHTML = secs
+      .map(
+        (s, idx) =>
+          `<button class="jny-toc-btn ${idx === 0 ? "is-active" : ""}" type="button" data-toc-target="${s.id}"><span>${s.num}</span> ${s.label}</button>`
+      )
+      .join("");
+
+    jnyMobileTocMenu.innerHTML = secs
+      .map(
+        (s, idx) =>
+          `<button class="jny-mobile-toc-opt ${idx === 0 ? "is-active" : ""}" type="button" data-toc-target="${s.id}"><span>${s.num}</span> ${s.label}</button>`
+      )
+      .join("");
+    jnyMobileTocLabel.textContent = `${secs[0].num} · ${secs[0].label}`;
+    updateMobileRing(0);
+
+    const vaultExtras = p.isVault
+      ? `<div class="jny-reader-vault-grid">
+          ${(DATA.journalLinks || [])
+            .map(
+              (lk) => `
+            <a class="jny-reader-link-row" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">
+              <div><span class="jny-vault-badge">${escapeHtml(lk.badge)}</span><strong>${escapeHtml(lk.title)}</strong><div class="jny-reader-link-meta">${escapeHtml(lk.meta)}</div></div>
+              <span>&#8599;</span>
+            </a>`
+            )
+            .join("")}
+        </div>
+        <div id="r-sec-03" data-reader-sec="2" class="jny-r-block">
+          <div class="jny-r-sec-label">03 · VERIFIED CREDENTIALS</div>
+          <div class="jny-reader-vault-grid">
+            ${DATA.certifications
+              .map((c) =>
+                c.url
+                  ? `<a class="jny-reader-link-row" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer"><div><strong>${escapeHtml(c.title)}</strong><div class="jny-reader-link-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div></div><span>&#8599;</span></a>`
+                  : `<div class="jny-reader-link-row static"><div><strong>${escapeHtml(c.title)}</strong><div class="jny-reader-link-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div></div></div>`
+              )
+              .join("")}
+          </div>
+        </div>`
+      : `<div id="r-sec-03" data-reader-sec="2" class="jny-r-block">
+          <div class="jny-r-sec-label">03 · ${p.processSteps ? "HOW IT WAS DESIGNED &amp; IMPACT" : "OUTCOMES &amp; METRICS"}</div>
+          ${
+            p.processSteps
+              ? `<div class="jny-r-process">
+                  ${p.processSteps
+                    .map(
+                      (ps) => `
+                    <div class="jny-r-step">
+                      <span class="jny-r-step-n">${escapeHtml(ps.n)}</span>
+                      <strong>${escapeHtml(ps.title)}</strong>
+                      <p>${escapeHtml(ps.desc)}</p>
+                    </div>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+          <div class="jny-r-metrics">
+            ${(p.metrics || [])
+              .map((m) => `<div class="jny-r-metric"><strong>${escapeHtml(m.v)}</strong><span>${escapeHtml(m.k)}</span></div>`)
+              .join("")}
+          </div>
+        </div>`;
+
+    jnyReaderPaper.innerHTML = `
+      <div id="r-sec-01" data-reader-sec="0" class="jny-r-block jny-r-hero">
+        <div class="jny-r-paper-top">
+          <span class="jny-r-page-tag">PAGE ${escapeHtml(p.code)} · ${escapeHtml(p.label.toUpperCase())}</span>
+          <span class="jny-r-period">${escapeHtml(p.period)}</span>
+        </div>
+        <h2 id="jnyReaderTitle" class="jny-r-title">${escapeHtml(p.headline)}</h2>
+        <div class="jny-r-org">${escapeHtml(p.org)}</div>
+        <p class="jny-r-summary">${escapeHtml(p.summary)}</p>
+      </div>
+
+      <div id="r-sec-02" data-reader-sec="1" class="jny-r-block">
+        <div class="jny-r-sec-label">02 · ${p.isVault ? "ARTIFACTS INDEX" : "KEY HIGHLIGHTS"}</div>
+        <ul class="jny-r-bullets">
+          ${p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+        </ul>
+      </div>
+
+      ${vaultExtras}
+
+      <div id="r-sec-04" data-reader-sec="3" class="jny-r-block jny-r-footer-block">
+        <div class="jny-r-sec-label">04 · EXPLORE ARTIFACTS &amp; LINKS</div>
+        <div class="jny-r-actions">
+          ${(p.links || [])
+            .map(
+              (lk) =>
+                `<a class="${lk.primary ? "jny-r-primary-btn" : "jny-r-soft-btn"}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} &#8599;</a>`
+            )
+            .join("")}
+          ${
+            p.modalId
+              ? `<button class="jny-r-soft-btn" type="button" data-open-case="${escapeHtml(p.modalId)}">Full Tags &amp; Summary &#8599;</button>`
+              : ""
+          }
+        </div>
+      </div>`;
+
+    if (animateSwap) {
+      jnyReaderPaper.classList.remove("is-swapping");
+      void jnyReaderPaper.offsetWidth;
+      jnyReaderPaper.classList.add("is-swapping");
+    }
+
+    jnyReaderPaper.querySelectorAll("[data-toc-target]").forEach((b) => void b);
+    document.querySelectorAll("#jnyReaderToc [data-toc-target], #jnyMobileTocMenu [data-toc-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-toc-target"));
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+        jnyMobileTocMenu.classList.add("hidden");
+      });
+    });
+
+    bindCaseTriggers(jnyReaderPaper);
+    jnyReaderScroll.scrollTop = 0;
+  }
+
+  function updateMobileRing(progress) {
+    if (!jnyMobileRingFg) return;
+    const r = 12;
+    const circ = 2 * Math.PI * r;
+    jnyMobileRingFg.style.strokeDasharray = `${circ}`;
+    jnyMobileRingFg.style.strokeDashoffset = `${circ * (1 - clampVal(progress, 0, 1))}`;
+  }
+
+  function openJournalPageReader(pageIdx, sourceCardEl = null) {
+    if (!jnyPageReader || readerClosing) return;
+    renderReaderPageContent(pageIdx);
+    const originEl = sourceCardEl || document.querySelector(`.jny-page-card[data-page-idx="${pageIdx}"]`);
+    const fromRect = originEl ? originEl.getBoundingClientRect() : null;
+
+    jnyPageReader.classList.remove("hidden");
+    jnyReaderBackdrop.style.opacity = "0";
+    jnyReaderSheet.style.transition = "none";
+    jnyReaderSheet.style.transform = "none";
+
+    const toRect = jnyReaderSheet.getBoundingClientRect();
+    if (fromRect && toRect.width > 0 && toRect.height > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const dx = fromRect.left - toRect.left;
+      const dy = fromRect.top - toRect.top;
+      const sx = clampVal(fromRect.width / toRect.width, 0.25, 1);
+      const sy = clampVal(fromRect.height / toRect.height, 0.25, 1);
+      jnyReaderSheet.style.transformOrigin = "top left";
+      jnyReaderSheet.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+      jnyReaderSheet.style.borderRadius = "26px";
+    }
+
+    void jnyReaderSheet.offsetWidth;
+    jnyReaderBackdrop.style.transition = "opacity 0.28s ease";
+    jnyReaderBackdrop.style.opacity = "1";
+    jnyReaderSheet.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.36s ease";
+    jnyReaderSheet.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
+    jnyReaderSheet.style.borderRadius = "";
+    jnyPageReader.classList.add("is-open");
+  }
+
+  function closeJournalPageReader() {
+    if (!jnyPageReader || jnyPageReader.classList.contains("hidden") || readerClosing) return;
+    readerClosing = true;
+    jnyMobileTocMenu.classList.add("hidden");
+
+    const targetCard = document.querySelector(`.jny-page-card[data-page-idx="${readerOpenIndex}"]`);
+    const destRect = targetCard ? targetCard.getBoundingClientRect() : null;
+    const curRect = jnyReaderSheet.getBoundingClientRect();
+
+    jnyReaderBackdrop.style.transition = "opacity 0.26s cubic-bezier(0.4, 0, 0.2, 1)";
+    jnyReaderBackdrop.style.opacity = "0";
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (destRect && curRect.width > 0 && destRect.width > 0 && !reduced) {
+      const dx = destRect.left - curRect.left;
+      const dy = destRect.top - curRect.top;
+      const sx = clampVal(destRect.width / curRect.width, 0.25, 1);
+      const sy = clampVal(destRect.height / curRect.height, 0.25, 1);
+      jnyReaderSheet.style.transformOrigin = "top left";
+      jnyReaderSheet.style.transition = "transform 0.30s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease, border-radius 0.30s ease";
+      jnyReaderSheet.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
+      jnyReaderSheet.style.opacity = "0";
+      jnyReaderSheet.style.borderRadius = "24px";
+    }
+
+    setTimeout(() => {
+      jnyPageReader.classList.add("hidden");
+      jnyPageReader.classList.remove("is-open");
+      jnyReaderSheet.style.transition = "none";
+      jnyReaderSheet.style.transform = "none";
+      jnyReaderSheet.style.opacity = "";
+      readerClosing = false;
+    }, reduced ? 20 : 310);
+  }
+
+  // Rubber-band pull-down dismissal on Reader Sheet
+  function wireReaderDragAndScroll() {
+    if (!jnyReaderScroll || jnyReaderScroll.dataset.wired) return;
+    jnyReaderScroll.dataset.wired = "1";
+
+    jnyReaderScroll.addEventListener("scroll", () => {
+      const max = Math.max(1, jnyReaderScroll.scrollHeight - jnyReaderScroll.clientHeight);
+      updateMobileRing(jnyReaderScroll.scrollTop / max);
+
+      const sections = Array.from(jnyReaderPaper.querySelectorAll("[data-reader-sec]"));
+      const curTop = jnyReaderScroll.getBoundingClientRect().top + 80;
+      let activeSec = 0;
+      sections.forEach((sec, idx) => {
+        if (sec.getBoundingClientRect().top <= curTop) activeSec = idx;
+      });
+      const tocBtns = document.querySelectorAll("#jnyReaderToc .jny-toc-btn");
+      const mOpts = document.querySelectorAll("#jnyMobileTocMenu .jny-mobile-toc-opt");
+      tocBtns.forEach((b, idx) => b.classList.toggle("is-active", idx === activeSec));
+      mOpts.forEach((b, idx) => b.classList.toggle("is-active", idx === activeSec));
+      if (tocBtns[activeSec]) {
+        const text = tocBtns[activeSec].textContent.trim().replace(/^(\d+)\s+/, "$1 · ");
+        jnyMobileTocLabel.textContent = text;
+      }
+    });
+
+    let pullStartY = 0;
+    let pullStartTime = 0;
+    let pullDy = 0;
+    let pulling = false;
+
+    function startPull(e, fromHandle) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (!fromHandle && jnyReaderScroll.scrollTop > 2) return;
+      pulling = true;
+      pullStartY = e.clientY;
+      pullStartTime = performance.now();
+      pullDy = 0;
+      jnyReaderSheet.style.transition = "none";
+    }
+
+    function movePull(e) {
+      if (!pulling) return;
+      const rawDy = e.clientY - pullStartY;
+      if (rawDy <= 0) {
+        pullDy = 0;
+        jnyReaderSheet.style.transform = "translate3d(0, 0, 0)";
+        return;
+      }
+      pullDy = rawDy;
+      const elasticY = rawDy * 0.18;
+      jnyReaderSheet.style.transform = `translate3d(0, ${elasticY.toFixed(1)}px, 0)`;
+      jnyReaderBackdrop.style.opacity = `${clampVal(1 - rawDy / 650, 0.35, 1)}`;
+    }
+
+    function endPull() {
+      if (!pulling) return;
+      pulling = false;
+      const dt = Math.max(16, performance.now() - pullStartTime);
+      const velY = (pullDy / dt) * 1000;
+      if (pullDy > 110 || (pullDy > 40 && velY > 280)) {
+        closeJournalPageReader();
+      } else {
+        jnyReaderSheet.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
+        jnyReaderSheet.style.transform = "translate3d(0, 0, 0)";
+        jnyReaderBackdrop.style.transition = "opacity 0.25s ease";
+        jnyReaderBackdrop.style.opacity = "1";
+      }
+      pullDy = 0;
+    }
+
+    jnyReaderHandle.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      startPull(e, true);
+    });
+    window.addEventListener("pointermove", movePull);
+    window.addEventListener("pointerup", endPull);
+
+    jnyMobileTocPill.addEventListener("click", () => {
+      jnyMobileTocMenu.classList.toggle("hidden");
+    });
+    document.getElementById("jnyReaderBackBtn").addEventListener("click", closeJournalPageReader);
+    jnyReaderBackdrop.addEventListener("click", closeJournalPageReader);
+    document.getElementById("jnyReaderPrevBtn").addEventListener("click", () => {
+      const next = Math.max(0, readerOpenIndex - 1);
+      renderReaderPageContent(next, { animateSwap: true });
+      scrollRailToPage(next, { smooth: true });
+    });
+    document.getElementById("jnyReaderNextBtn").addEventListener("click", () => {
+      const total = getJournalPages().length;
+      const next = Math.min(total - 1, readerOpenIndex + 1);
+      renderReaderPageContent(next, { animateSwap: true });
+      scrollRailToPage(next, { smooth: true });
+    });
   }
 
   function setSummitZoom(zoomed) {
@@ -569,9 +1445,11 @@
       journeyVideo.play().catch(() => {});
     }
     selectJourneyStop(startStopIdx);
+    requestAnimationFrame(() => applyPageRailTransforms(0));
   }
 
   function closeJournalJourney() {
+    if (!jnyPageReader.classList.contains("hidden")) closeJournalPageReader();
     toggleCompassMenu(false);
     journeyOverlay.classList.add("hidden");
     document.body.style.overflow = "";
@@ -597,10 +1475,25 @@
     selectJourneyStop(activeStopIndex + 1);
   });
   document.getElementById("jnyMilestoneCard").addEventListener("click", () => {
-    selectJourneyStop(activeStopIndex, { scrollToChapter: true });
+    selectJourneyStop(activeStopIndex, { openReader: true });
   });
   document.getElementById("jnyReadChapterBtn").addEventListener("click", () => {
-    selectJourneyStop(activeStopIndex, { scrollToChapter: true });
+    selectJourneyStop(activeStopIndex, { scrollToSection: true });
+  });
+  document.getElementById("jnyRailPrevBtn").addEventListener("click", () => {
+    scrollRailToPage(Math.max(0, activePageIndex - 1), { smooth: true });
+  });
+  document.getElementById("jnyRailNextBtn").addEventListener("click", () => {
+    const total = getJournalPages().length;
+    scrollRailToPage(Math.min(total - 1, activePageIndex + 1), { smooth: true });
+  });
+
+  journeyOverlay.querySelectorAll("[data-jny-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.getAttribute("data-jny-jump"));
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      journeyOverlay.querySelectorAll("[data-jny-jump]").forEach((b) => b.classList.toggle("is-active", b === btn));
+    });
   });
 
   if (jnyZoomToggleBtn) {
@@ -631,6 +1524,7 @@
   function renderJournalContents() {
     const JW = DATA.journeyWorld;
     if (!JW) return;
+    const pages = getJournalPages();
 
     seedJourneyFireflies();
 
@@ -651,7 +1545,7 @@
       )
       .join("");
 
-    document.getElementById("jnyCompassLinks").innerHTML = JW.stops
+    document.getElementById("jnyCompassLinks").innerHTML = pages
       .map(
         (s, idx) => `
       <button class="jny-compass-link-row" type="button" data-jny-compass-stop="${idx}">
@@ -662,80 +1556,57 @@
       )
       .join("");
 
-    document.getElementById("jnyFilterTabs").innerHTML = JW.stops
+    document.getElementById("jnyFilterTabs").innerHTML = pages
       .map(
         (s, idx) =>
-          `<button class="jny-filter-tab" type="button" role="tab" data-jny-stop="${idx}" aria-selected="false">${escapeHtml(s.code)} · ${escapeHtml(s.label)}</button>`
+          `<button class="jny-filter-tab" type="button" role="tab" data-jny-page-tab="${idx}" aria-selected="false">${escapeHtml(s.code)} · ${escapeHtml(s.label)}</button>`
       )
       .join("");
 
-    document.getElementById("jnyChaptersList").innerHTML = JW.stops
+    jnyChaptersList.innerHTML = pages
       .map(
-        (s, idx) => `
-      <article id="jny-chapter-${escapeHtml(s.id)}" class="jny-chapter-card" data-jny-chapter="${idx}">
-        <div class="jny-ch-top">
-          <div class="jny-ch-num-wrap">
-            <span class="jny-ch-num">${escapeHtml(s.code)}</span>
-            <div>
-              <span class="jny-ch-period">${escapeHtml(s.period)}</span>
-              <div class="jny-ch-org">${escapeHtml(s.org)}</div>
-            </div>
-          </div>
-          <span class="jny-ch-tag">${escapeHtml(s.label)}</span>
+        (p, idx) => `
+      <article id="jny-chapter-${escapeHtml(p.id)}" class="jny-page-card" data-page-idx="${idx}" tabindex="0" role="button" aria-label="Open Journal Page ${escapeHtml(p.code)}: ${escapeHtml(p.label)}">
+        <div class="jny-page-sheen" aria-hidden="true"></div>
+        <div class="jny-page-spine" aria-hidden="true">
+          <span></span><span></span><span></span>
         </div>
+        <div class="jny-page-inner">
+          <div class="jny-page-top">
+            <span class="jny-page-num">PAGE ${escapeHtml(p.code)}</span>
+            <span class="jny-page-date">${escapeHtml(p.period)}</span>
+          </div>
+          <div class="jny-page-eyebrow">${escapeHtml(p.label)} · ${escapeHtml(p.org)}</div>
+          <h3 class="jny-page-headline">${escapeHtml(p.headline)}</h3>
+          <p class="jny-page-summary">${escapeHtml(p.summary)}</p>
 
-        <h3 class="jny-ch-headline">${escapeHtml(s.headline)}</h3>
-        <p class="jny-ch-summary">${escapeHtml(s.summary)}</p>
-
-        ${
-          s.metrics && s.metrics.length
-            ? `<div class="jny-ch-metrics">
-                ${s.metrics
-                  .map(
-                    (m) => `
-                  <div class="jny-ch-metric">
-                    <strong>${escapeHtml(m.v)}</strong>
-                    <span>${escapeHtml(m.k)}</span>
-                  </div>`
-                  )
-                  .join("")}
-              </div>`
-            : ""
-        }
-
-        ${
-          s.processSteps && s.processSteps.length
-            ? `<div class="jny-process-grid">
-                ${s.processSteps
-                  .map(
-                    (ps) => `
-                  <div class="jny-process-step">
-                    <span class="jny-ps-num">${escapeHtml(ps.n)}</span>
-                    <strong>${escapeHtml(ps.title)}</strong>
-                    <p>${escapeHtml(ps.desc)}</p>
-                  </div>`
-                  )
-                  .join("")}
-              </div>`
-            : ""
-        }
-
-        <ul class="jny-ch-bullets">
-          ${s.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
-        </ul>
-
-        <div class="jny-ch-actions">
-          ${(s.links || [])
-            .map(
-              (lk) =>
-                `<a class="${lk.primary ? "jny-orange-btn" : "jny-ghost-btn"}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} &#8599;</a>`
-            )
-            .join("")}
           ${
-            s.modalId
-              ? `<button class="jny-ghost-btn" type="button" data-open-case="${escapeHtml(s.modalId)}">Full Details &amp; Tags &#8599;</button>`
+            p.metrics && p.metrics.length
+              ? `<div class="jny-page-metrics">
+                  ${p.metrics
+                    .slice(0, 3)
+                    .map((m) => `<div class="jny-pm-cell"><strong>${escapeHtml(m.v)}</strong><span>${escapeHtml(m.k)}</span></div>`)
+                    .join("")}
+                </div>`
               : ""
           }
+
+          <ul class="jny-page-bullets">
+            ${p.highlights.slice(0, 3).map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+          </ul>
+
+          <div class="jny-page-foot">
+            <span class="jny-page-open-hint">Open page &#8599;</span>
+            <div class="jny-page-foot-links">
+              ${(p.links || [])
+                .slice(0, 1)
+                .map(
+                  (lk) =>
+                    `<a class="jny-page-ext-chip" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} &#8599;</a>`
+                )
+                .join("")}
+            </div>
+          </div>
         </div>
       </article>`
       )
@@ -781,8 +1652,15 @@
       btn.addEventListener("click", () => {
         const idx = Number(btn.getAttribute("data-jny-stop"));
         setSummitZoom(false);
-        const scrollToo = btn.classList.contains("jny-trail-pill") || btn.classList.contains("jny-filter-tab");
-        selectJourneyStop(idx, { scrollToChapter: scrollToo });
+        const scrollToo = btn.classList.contains("jny-trail-pill");
+        selectJourneyStop(idx, { scrollToSection: scrollToo });
+      });
+    });
+
+    journeyOverlay.querySelectorAll("[data-jny-page-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-jny-page-tab"));
+        scrollRailToPage(idx, { smooth: true });
       });
     });
 
@@ -791,12 +1669,33 @@
         const idx = Number(btn.getAttribute("data-jny-compass-stop"));
         toggleCompassMenu(false);
         setSummitZoom(false);
-        selectJourneyStop(idx, { scrollToChapter: true });
+        document.getElementById("jnyChaptersSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        scrollRailToPage(idx, { smooth: true });
       });
     });
 
+    jnyChaptersList.querySelectorAll(".jny-page-card").forEach((card) => {
+      card.querySelectorAll("a, button").forEach((el) => {
+        el.addEventListener("click", (e) => e.stopPropagation());
+      });
+      const openIt = () => {
+        if (suppressCardClick) return;
+        openJournalPageReader(Number(card.getAttribute("data-page-idx")), card);
+      };
+      card.addEventListener("click", openIt);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openIt();
+        }
+      });
+    });
+
+    wirePageRailInteractions();
+    wireReaderDragAndScroll();
     bindCaseTriggers(journeyOverlay);
     selectJourneyStop(0);
+    syncActivePageUi(0);
   }
 
   // ==================== COMPLETE SKILLS MATRIX ====================
@@ -824,7 +1723,7 @@
         const sk = btn.getAttribute("data-skill-bill");
         const r = btn.getBoundingClientRect();
         spawnSkillBills(r.left + r.width / 2, r.top, 12, sk);
-        showToast(`${sk} skill note tossed!`);
+        showToast(`${sk} sunlit droplet falling!`);
       });
     });
   }
@@ -863,7 +1762,7 @@
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--border-hairline); padding-top:14px;">
-        <button id="mTossBtn" class="btn-soft-pill" type="button">&#128184; Toss Skill Bills</button>
+        <button id="mTossBtn" class="btn-soft-pill" type="button">&#128167; Rain Skill Droplets</button>
         ${item.link ? `<a class="btn-primary-pill" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkLabel || "View on GitHub")} &#8599;</a>` : ""}
       </div>`;
 
@@ -923,6 +1822,8 @@
     if (e.key !== "Escape") return;
     if (!detailModal.classList.contains("hidden")) {
       detailModal.classList.add("hidden");
+    } else if (!jnyPageReader.classList.contains("hidden")) {
+      closeJournalPageReader();
     } else if (!jnyCompassMenu.classList.contains("hidden")) {
       toggleCompassMenu(false);
     } else if (!journeyOverlay.classList.contains("hidden")) {
@@ -932,13 +1833,11 @@
 
   // ==================== GLOBAL BUTTONS ====================
   document.getElementById("navTossBillsBtn").addEventListener("click", (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    spawnSkillBills(r.left + r.width / 2, r.bottom + 10, 26);
+    triggerRainButtonEffect(e.currentTarget);
   });
 
   document.getElementById("skillsRainAllBtn").addEventListener("click", (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    spawnSkillBills(r.left + r.width / 2, r.top, 34);
+    triggerRainButtonEffect(e.currentTarget);
   });
 
   document.getElementById("footerCopyEmail").addEventListener("click", () => {

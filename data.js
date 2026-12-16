@@ -47,7 +47,7 @@ window.PORTFOLIO_DATA = {
     { id: "ieee", emoji: "📄", title: "IEEE Xplore", note: "Published AI accessibility research (Feb 2025)", posChaos: [22, 84], posClean: [12, 78], action: "case", target: "edu-ieee-paper" },
     { id: "mail", emoji: "@", isLetter: true, color: "#EC4899", title: "Email Sprite", note: "learnwithplaksha@gmail.com", posChaos: [75, 84], posClean: [84, 78], action: "friend", target: "email" },
     { id: "coffee", emoji: "☕", title: "Fuel", note: "UI/UX storytelling, design systems & Spanish", posChaos: [11, 46], posClean: [5, 43], action: "journal" },
-    { id: "bills", emoji: "💸", title: "Skill Currency", note: "Click to toss skill banknotes!", posChaos: [86, 44], posClean: [88, 43], action: "rain" },
+    { id: "bills", emoji: "💧", title: "Skill Rain", note: "Click to rain sunlit skill droplets!", posChaos: [86, 44], posClean: [88, 43], action: "rain" },
   ],
 
   friends: {
