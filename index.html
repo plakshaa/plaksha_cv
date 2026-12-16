@@ -255,7 +255,7 @@
   <!-- ==================== MAIN PORTFOLIO CANVAS ==================== -->
   <main id="mainCanvas" class="main-canvas">
 
-    <!-- 1. HERO DRAFTING-GRID DESK (SMRITI CHAOS/CLEAN + KONICA SERIF + PRANAV FIGMA BOX) -->
+    <!-- 1. HERO DRAFTING-GRID DESK (INTERACTIVE ROBOTIC SENSOR TERMINAL + DESK PROPS) -->
     <section id="heroSection" class="hero-section">
       <div class="hero-watermark" aria-hidden="true">
         THE WORLD NEEDS BUILDERS WHO BRIDGE CODE, WEB3 &amp; HUMAN STORIES
@@ -272,10 +272,18 @@
 
         <h1 class="hero-headline">
           I engineer
-          <span class="figma-box">
-            <span class="pixel-sprite" aria-hidden="true">🦋</span>
-            <span class="figma-dim">360 × 52</span>
-            systems &amp; Web3
+          <span id="sensorTermBox" class="sensor-term-box" role="button" tabindex="0" aria-label="Interactive systems and Web3 robotic sensor terminal" data-sensor-active="0" data-tick-count="0">
+            <span class="sensor-corner tl" aria-hidden="true"></span>
+            <span class="sensor-corner tr" aria-hidden="true"></span>
+            <span class="sensor-corner bl" aria-hidden="true"></span>
+            <span class="sensor-corner br" aria-hidden="true"></span>
+            <span class="sensor-scanline" aria-hidden="true"></span>
+            <span class="sensor-laser-x" aria-hidden="true"></span>
+            <span class="sensor-keys" id="sensorKeys">systems &amp; Web3</span>
+            <span class="sensor-hud" id="sensorHud">
+              <span class="sensor-led" aria-hidden="true"></span>
+              <span id="sensorHudText">SYS · WEB3 :: SENSORS ARMED</span>
+            </span>
           </span>
           that feel
           <span class="ink-bleed-word">effortless.</span>
@@ -292,12 +300,6 @@
           </a>
           <a class="btn-soft-pill" href="#journalSection">Open my journal &#8594;</a>
         </div>
-      </div>
-
-      <!-- Chaos Mode / Clean Mode Switcher (Smriti style) -->
-      <div class="desk-mode-toggle" role="group" aria-label="Hero layout mode">
-        <button id="btnChaosMode" class="mode-btn active" type="button">&#129513; Chaos mode</button>
-        <button id="btnCleanMode" class="mode-btn" type="button">&#129529; Clean mode</button>
       </div>
     </section>
 

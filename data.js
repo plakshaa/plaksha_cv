@@ -40,14 +40,14 @@ window.PORTFOLIO_DATA = {
 
   // Tactile Desk Props around the Hero (Chaos vs Clean mode!)
   deskProps: [
-    { id: "nat", emoji: "🌿", title: "NAT Nonprofit ('23–'24)", note: "+30% project success · Paused in 2024", posChaos: [8, 22], posClean: [4, 24], action: "case", target: "exp-nat" },
-    { id: "github", emoji: "G", isLetter: true, color: "#10B981", title: "GitHub", note: "Hi! Peek at TrustPay, CharmCaster & APIs", posChaos: [15, 72], posClean: [4, 62], action: "friend", target: "github" },
-    { id: "figma", emoji: "🎨", title: "Figma & UI/UX", note: "Sphere3Verse FST design & Figma systems", posChaos: [82, 20], posClean: [88, 24], action: "journal" },
-    { id: "linkedin", emoji: "in", isLetter: true, color: "#3B82F6", title: "LinkedIn", note: "Tell me more about yourself — let's connect!", posChaos: [85, 68], posClean: [88, 62], action: "friend", target: "linkedin" },
-    { id: "ieee", emoji: "📄", title: "IEEE Xplore", note: "Published AI accessibility research (Feb 2025)", posChaos: [22, 84], posClean: [12, 78], action: "case", target: "edu-ieee-paper" },
-    { id: "mail", emoji: "@", isLetter: true, color: "#EC4899", title: "Email Sprite", note: "learnwithplaksha@gmail.com", posChaos: [75, 84], posClean: [84, 78], action: "friend", target: "email" },
-    { id: "coffee", emoji: "☕", title: "Fuel", note: "UI/UX storytelling, design systems & Spanish", posChaos: [11, 46], posClean: [5, 43], action: "journal" },
-    { id: "bills", emoji: "💧", title: "Skill Rain", note: "Click to rain sunlit skill droplets!", posChaos: [86, 44], posClean: [88, 43], action: "rain" },
+    { id: "nat", emoji: "🌿", title: "NAT Nonprofit ('23–'24)", note: "+30% project success · Paused in 2024", posChaos: [11, 22], posClean: [11, 22], action: "case", target: "exp-nat" },
+    { id: "github", emoji: "G", isLetter: true, color: "#10B981", title: "GitHub", note: "Hi! Peek at TrustPay, CharmCaster & APIs", posChaos: [14, 70], posClean: [8, 62], action: "friend", target: "github" },
+    { id: "figma", emoji: "🎨", title: "Figma & UI/UX", note: "Sphere3Verse FST design & Figma systems", posChaos: [88, 22], posClean: [89, 22], action: "journal" },
+    { id: "linkedin", emoji: "in", isLetter: true, color: "#3B82F6", title: "LinkedIn", note: "Tell me more about yourself — let's connect!", posChaos: [88, 68], posClean: [91, 62], action: "friend", target: "linkedin" },
+    { id: "ieee", emoji: "📄", title: "IEEE Xplore", note: "Published AI accessibility research (Feb 2025)", posChaos: [20, 82], posClean: [14, 78], action: "case", target: "edu-ieee-paper" },
+    { id: "mail", emoji: "@", isLetter: true, color: "#EC4899", title: "Email Sprite", note: "learnwithplaksha@gmail.com", posChaos: [78, 82], posClean: [85, 78], action: "friend", target: "email" },
+    { id: "coffee", emoji: "☕", title: "Fuel", note: "UI/UX storytelling, design systems & Spanish", posChaos: [9, 43], posClean: [7, 43], action: "journal" },
+    { id: "bills", emoji: "💧", title: "Skill Rain", note: "Click to rain sunlit skill droplets!", posChaos: [89, 43], posClean: [91, 43], action: "rain" },
   ],
 
   friends: {

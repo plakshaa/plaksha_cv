@@ -732,6 +732,26 @@ a {
     linear-gradient(to bottom, rgba(124, 58, 237, 0.055) 1px, transparent 1px);
   background-size: 34px 34px;
   overflow: hidden;
+  transition: background-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.hero-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 42%, rgba(9, 13, 24, 0.22) 0%, rgba(9, 13, 24, 0.36) 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.hero-section.is-sensor-dark::after {
+  opacity: 1;
+}
+
+.hero-section.is-sensor-dark .hero-watermark {
+  color: rgba(15, 23, 42, 0.09);
 }
 
 .hero-watermark {
@@ -749,11 +769,7 @@ a {
   color: rgba(124, 58, 237, 0.05);
   pointer-events: none;
   user-select: none;
-  transition: opacity 0.35s ease;
-}
-
-.hero-section.clean-mode .hero-watermark {
-  opacity: 0.15;
+  transition: color 0.35s ease;
 }
 
 .hero-center {
@@ -803,59 +819,186 @@ a {
   color: var(--ink-primary);
 }
 
-/* Pranav Figma-style bounding box + perched sprite */
-.figma-box {
+/* Dark-Mode Robotic Sensor Terminal Box ("systems & Web3") */
+.sensor-term-box {
   position: relative;
-  display: inline-block;
-  padding: 2px 12px;
-  margin: 0 4px;
-  border: 1.5px solid #3b82f6;
-  background: rgba(239, 246, 255, 0.65);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.84em;
-  color: #1e3a8a;
-  vertical-align: baseline;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 18px 6px;
+  margin: 4px 6px 18px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  background-color: #070b14;
+  background-image:
+    radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), rgba(56, 189, 248, 0.24), transparent 62%),
+    linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(9, 13, 24, 0.98) 55%, rgba(23, 18, 48, 0.96) 100%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 12px 12px, 12px 12px;
+  box-shadow:
+    0 12px 30px rgba(7, 11, 20, 0.34),
+    inset 0 0 18px rgba(56, 189, 248, 0.1);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.72em;
+  letter-spacing: -0.015em;
+  color: #e2e8f0;
+  vertical-align: middle;
+  cursor: crosshair;
+  user-select: none;
+  outline: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.figma-box::before,
-.figma-box::after {
+.sensor-term-box:hover,
+.sensor-term-box.is-sensing,
+.sensor-term-box:focus-visible {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+  box-shadow:
+    0 16px 38px rgba(7, 11, 20, 0.46),
+    0 0 24px rgba(56, 189, 248, 0.24),
+    inset 0 0 22px rgba(129, 140, 248, 0.18);
+}
+
+.sensor-corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-color: #38bdf8;
+  border-style: solid;
+  pointer-events: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.sensor-corner.tl { top: -3px; left: -3px; border-width: 2px 0 0 2px; }
+.sensor-corner.tr { top: -3px; right: -3px; border-width: 2px 2px 0 0; }
+.sensor-corner.bl { bottom: -3px; left: -3px; border-width: 0 0 2px 2px; }
+.sensor-corner.br { bottom: -3px; right: -3px; border-width: 0 2px 2px 0; }
+
+.sensor-term-box.is-sensing .sensor-corner.tl { transform: translate(-2px, -2px); border-color: #7dd3fc; }
+.sensor-term-box.is-sensing .sensor-corner.tr { transform: translate(2px, -2px); border-color: #7dd3fc; }
+.sensor-term-box.is-sensing .sensor-corner.bl { transform: translate(-2px, 2px); border-color: #7dd3fc; }
+.sensor-term-box.is-sensing .sensor-corner.br { transform: translate(2px, 2px); border-color: #7dd3fc; }
+
+.sensor-scanline {
+  position: absolute;
+  inset: 1px;
+  border-radius: 5px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sensor-scanline::before {
   content: "";
   position: absolute;
-  width: 6px;
-  height: 6px;
-  background: #ffffff;
-  border: 1.5px solid #3b82f6;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.72) 50%, transparent 100%);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  opacity: 0.45;
+  animation: sensorScanSweep 3.4s linear infinite;
 }
 
-.figma-box::before { top: -4px; left: -4px; }
-.figma-box::after { bottom: -4px; right: -4px; }
+.sensor-term-box.is-sensing .sensor-scanline::before {
+  opacity: 0.92;
+  animation-duration: 1.5s;
+}
 
-.pixel-sprite {
+@keyframes sensorScanSweep {
+  0% { top: -2px; }
+  100% { top: 100%; }
+}
+
+.sensor-laser-x {
   position: absolute;
-  top: -22px;
-  left: 14px;
-  font-size: 1.05rem;
-  animation: spriteFloat 2.8s ease-in-out infinite;
+  top: 2px;
+  bottom: 2px;
+  left: var(--sx, 50%);
+  width: 1.5px;
+  background: linear-gradient(to bottom, transparent, #38bdf8 50%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
 }
 
-@keyframes spriteFloat {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-4px) rotate(6deg); }
+.sensor-term-box.is-sensing .sensor-laser-x {
+  opacity: 0.8;
 }
 
-.figma-dim {
+.sensor-keys {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: baseline;
+  white-space: pre;
+}
+
+.s-char {
+  display: inline-block;
+  position: relative;
+  color: #f1f5f9;
+  padding: 0 0.4px;
+  transition: color 0.14s ease, text-shadow 0.14s ease, transform 0.08s ease;
+}
+
+.s-char.is-near {
+  color: #bae6fd;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+}
+
+.s-char.is-hit {
+  color: #38bdf8;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 22px rgba(167, 139, 250, 0.95);
+  transform: translateY(1.5px) scale(1.08);
+}
+
+.sensor-hud {
   position: absolute;
-  bottom: -18px;
+  bottom: -19px;
   left: 50%;
   transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  padding: 1px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
   border-radius: 4px;
-  background: #3b82f6;
-  color: #ffffff;
+  background: #090d16;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #94a3b8;
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(7, 11, 20, 0.28);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.sensor-term-box.is-sensing .sensor-hud {
+  color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
+.sensor-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 6px #22d3ee;
+  animation: sensorLedPulse 1.8s ease-in-out infinite;
+}
+
+.sensor-term-box.is-sensing .sensor-led {
+  background: #34d399;
+  box-shadow: 0 0 8px #34d399;
+}
+
+@keyframes sensorLedPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
 }
 
 /* Konica ink-bleed blur + Pranav highlight */
@@ -977,35 +1120,6 @@ a {
   font-size: 0.78rem;
   font-weight: 600;
   color: var(--ink-primary);
-}
-
-.desk-mode-toggle {
-  position: relative;
-  z-index: 5;
-  margin-top: 34px;
-  display: inline-flex;
-  gap: 4px;
-  padding: 5px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid var(--border-hairline);
-  box-shadow: 0 8px 24px rgba(31, 22, 51, 0.08);
-}
-
-.mode-btn {
-  border: none;
-  background: transparent;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.mode-btn.active {
-  background: #ede9fe;
-  color: #5b21b6;
 }
 
 /* ==================== TORN-PAPER DIVIDERS ==================== */

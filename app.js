@@ -775,21 +775,19 @@
   document.getElementById("navReplayStamp").addEventListener("click", replayEntry);
   document.getElementById("footerReplayEntry").addEventListener("click", replayEntry);
 
-  // ==================== DESK PROPS & CHAOS / CLEAN MODE (SMRITI) ====================
+  // ==================== INTERACTIVE DESK PROPS & DARK ROBOTIC SENSOR BOX ====================
   const deskArena = document.getElementById("deskArena");
   const heroSection = document.getElementById("heroSection");
-  let deskMode = "chaos";
 
   function renderDeskProps() {
     deskArena.innerHTML = DATA.deskProps
       .map((p, idx) => {
-        const [x, y] = deskMode === "chaos" ? p.posChaos : p.posClean;
-        const rot = deskMode === "chaos" ? (idx % 2 === 0 ? -4 : 4) : 0;
+        const [x, y] = p.posClean || p.posChaos;
         const badge = p.isLetter
           ? `<span class="prop-letter" style="background:${escapeHtml(p.color)}">${escapeHtml(p.emoji)}</span>`
           : `<span class="prop-emoji">${escapeHtml(p.emoji)}</span>`;
         return `
-        <button class="desk-prop" type="button" data-prop-idx="${idx}" style="left:${x}%; top:${y}%; transform:translate(-50%,-50%) rotate(${rot}deg);" title="${escapeHtml(p.note)}">
+        <button class="desk-prop" type="button" data-prop-idx="${idx}" style="left:${x}%; top:${y}%; transform:translate(-50%,-50%);" title="${escapeHtml(p.note)}">
           ${badge}
           <span class="prop-text">${escapeHtml(p.title)}</span>
         </button>`;
@@ -808,7 +806,7 @@
           openCaseModal(prop.target);
         } else if (prop.action === "journal") {
           document.getElementById("journalSection").scrollIntoView({ behavior: "smooth" });
-          openJournalSpread(prop.id === "figma" ? 4 : 0);
+          openJournalSpread(prop.id === "figma" ? 1 : 0);
         } else if (prop.action === "skills") {
           document.getElementById("skillsSection").scrollIntoView({ behavior: "smooth" });
         }
@@ -816,21 +814,209 @@
     });
   }
 
-  document.getElementById("btnChaosMode").addEventListener("click", () => {
-    deskMode = "chaos";
-    heroSection.classList.remove("clean-mode");
-    document.getElementById("btnChaosMode").classList.add("active");
-    document.getElementById("btnCleanMode").classList.remove("active");
-    renderDeskProps();
-  });
+  // Synthesized Mechanical Keyboard Tactile Tick Engine (Web Audio API)
+  const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+  let mechAudioCtx = null;
+  let mechNoiseBuffer = null;
+  let lastTickAt = 0;
 
-  document.getElementById("btnCleanMode").addEventListener("click", () => {
-    deskMode = "clean";
-    heroSection.classList.add("clean-mode");
-    document.getElementById("btnCleanMode").classList.add("active");
-    document.getElementById("btnChaosMode").classList.remove("active");
-    renderDeskProps();
-  });
+  function ensureMechAudio(unlockNow = false) {
+    if (!AudioCtxClass) return null;
+    if (!mechAudioCtx) {
+      try {
+        mechAudioCtx = new AudioCtxClass();
+        const len = Math.floor(mechAudioCtx.sampleRate * 0.028);
+        mechNoiseBuffer = mechAudioCtx.createBuffer(1, len, mechAudioCtx.sampleRate);
+        const data = mechNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
+        }
+      } catch {
+        mechAudioCtx = null;
+        return null;
+      }
+    }
+    if (unlockNow && mechAudioCtx.state === "suspended") {
+      mechAudioCtx.resume().catch(() => {});
+    }
+    return mechAudioCtx;
+  }
+
+  function unlockAudioOnce() {
+    const ctxRef = ensureMechAudio(true);
+    const termBox = document.getElementById("sensorTermBox");
+    if (termBox && ctxRef) {
+      termBox.dataset.audioState = ctxRef.state;
+    }
+  }
+  window.addEventListener("pointerdown", unlockAudioOnce, { passive: true });
+  window.addEventListener("keydown", unlockAudioOnce, { passive: true });
+
+  function playMechTick(seed = 0, level = 1) {
+    const nowMs = performance.now();
+    if (nowMs - lastTickAt < 26) return false;
+    lastTickAt = nowMs;
+
+    const termBox = document.getElementById("sensorTermBox");
+    if (termBox) {
+      termBox.dataset.tickCount = String((Number(termBox.dataset.tickCount) || 0) + 1);
+    }
+
+    const ac = ensureMechAudio(false);
+    if (!ac || ac.state !== "running" || !mechNoiseBuffer) return true;
+
+    const t = ac.currentTime;
+    try {
+      // Layer 1: Crisp mechanical switch leaf actuation click
+      const noise = ac.createBufferSource();
+      noise.buffer = mechNoiseBuffer;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(2450 + (seed % 7) * 145, t);
+      bp.Q.setValueAtTime(3.2, t);
+      const clickGain = ac.createGain();
+      clickGain.gain.setValueAtTime(0.24 * level, t);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, t + 0.017);
+      noise.connect(bp);
+      bp.connect(clickGain);
+      clickGain.connect(ac.destination);
+      noise.start(t);
+      noise.stop(t + 0.022);
+
+      // Layer 2: Tactile keycap housing thock
+      const osc = ac.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(350 + (seed % 5) * 28, t);
+      osc.frequency.exponentialRampToValueAtTime(92, t + 0.018);
+      const thockGain = ac.createGain();
+      thockGain.gain.setValueAtTime(0.15 * level, t);
+      thockGain.gain.exponentialRampToValueAtTime(0.001, t + 0.022);
+      osc.connect(thockGain);
+      thockGain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.024);
+    } catch {}
+    return true;
+  }
+
+  function initHeroSensorBox() {
+    const termBox = document.getElementById("sensorTermBox");
+    const keysHost = document.getElementById("sensorKeys");
+    const hudText = document.getElementById("sensorHudText");
+    if (!termBox || !keysHost) return;
+
+    const rawLabel = "systems & Web3";
+    keysHost.innerHTML = Array.from(rawLabel)
+      .map((ch, idx) => `<span class="s-char" data-sensor-idx="${idx}">${ch === " " ? "&nbsp;" : escapeHtml(ch)}</span>`)
+      .join("");
+
+    const charEls = Array.from(keysHost.querySelectorAll(".s-char"));
+    const clearTimers = new WeakMap();
+    let lastCharIdx = -1;
+    let lastPingX = -999;
+
+    function pulseChar(idx, relX = 0, relY = 0, gain = 1) {
+      const target = charEls[idx];
+      if (!target) return;
+
+      charEls.forEach((el, j) => {
+        el.classList.toggle("is-near", Math.abs(j - idx) === 1);
+      });
+      target.classList.add("is-hit");
+      const prevTimer = clearTimers.get(target);
+      if (prevTimer) clearTimeout(prevTimer);
+      clearTimers.set(
+        target,
+        setTimeout(() => {
+          target.classList.remove("is-hit");
+          charEls.forEach((el) => {
+            if (!el.classList.contains("is-hit")) el.classList.remove("is-near");
+          });
+        }, 185)
+      );
+
+      const glyph = rawLabel[idx] === " " ? "SPC" : rawLabel[idx];
+      termBox.dataset.lastKey = glyph;
+      if (hudText) {
+        hudText.textContent = `SCAN [${glyph.toUpperCase()}] · x${Math.round(relX)} y${Math.round(relY)} · LOCK`;
+      }
+      playMechTick(idx, gain);
+    }
+
+    function setSensingState(active) {
+      termBox.classList.toggle("is-sensing", active);
+      termBox.dataset.sensorActive = active ? "1" : "0";
+      if (heroSection) heroSection.classList.toggle("is-sensor-dark", active);
+      if (!active) {
+        lastCharIdx = -1;
+        lastPingX = -999;
+        charEls.forEach((el) => el.classList.remove("is-hit", "is-near"));
+        if (hudText) hudText.textContent = "SYS · WEB3 :: SENSORS ARMED";
+      }
+    }
+
+    termBox.addEventListener("pointerenter", (e) => {
+      ensureMechAudio(false);
+      setSensingState(true);
+      const r = termBox.getBoundingClientRect();
+      lastPingX = e.clientX - r.left;
+    });
+
+    termBox.addEventListener("pointermove", (e) => {
+      const r = termBox.getBoundingClientRect();
+      const relX = clampVal(e.clientX - r.left, 0, r.width);
+      const relY = clampVal(e.clientY - r.top, 0, r.height);
+      termBox.style.setProperty("--sx", `${((relX / Math.max(1, r.width)) * 100).toFixed(1)}%`);
+      termBox.style.setProperty("--sy", `${((relY / Math.max(1, r.height)) * 100).toFixed(1)}%`);
+
+      setSensingState(true);
+
+      let matchedIdx = -1;
+      for (let i = 0; i < charEls.length; i++) {
+        const cr = charEls[i].getBoundingClientRect();
+        if (e.clientX >= cr.left && e.clientX <= cr.right) {
+          matchedIdx = i;
+          break;
+        }
+      }
+      if (matchedIdx < 0) {
+        matchedIdx = Math.min(charEls.length - 1, Math.max(0, Math.floor((relX / Math.max(1, r.width)) * charEls.length)));
+      }
+
+      if (matchedIdx !== lastCharIdx || Math.abs(relX - lastPingX) >= 18) {
+        lastCharIdx = matchedIdx;
+        lastPingX = relX;
+        pulseChar(matchedIdx, relX, relY, 1);
+      }
+    });
+
+    termBox.addEventListener("pointerleave", () => {
+      setSensingState(false);
+    });
+
+    function runRippleActuation() {
+      unlockAudioOnce();
+      setSensingState(true);
+      const r = termBox.getBoundingClientRect();
+      charEls.forEach((_, idx) => {
+        setTimeout(() => {
+          const pct = (((idx + 0.5) / charEls.length) * 100).toFixed(1);
+          termBox.style.setProperty("--sx", `${pct}%`);
+          termBox.style.setProperty("--sy", "50%");
+          pulseChar(idx, (idx / charEls.length) * r.width, r.height / 2, 1.05);
+        }, idx * 32);
+      });
+    }
+
+    termBox.addEventListener("click", runRippleActuation);
+    termBox.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        runRippleActuation();
+      }
+    });
+  }
+  initHeroSensorBox();
 
   // ==================== CASE STUDY & ARCHIVE GRIDS ====================
   function renderMockup(cs) {
