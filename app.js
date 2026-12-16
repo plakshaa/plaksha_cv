@@ -348,7 +348,7 @@
           openCaseModal(prop.target);
         } else if (prop.action === "journal") {
           document.getElementById("journalSection").scrollIntoView({ behavior: "smooth" });
-          openJournalSpread();
+          openJournalSpread(prop.id === "figma" ? 3 : 0);
         } else if (prop.action === "skills") {
           document.getElementById("skillsSection").scrollIntoView({ behavior: "smooth" });
         }
@@ -464,130 +464,339 @@
     bindCaseTriggers(archiveGrid);
   }
 
-  // ==================== INTERACTIVE 2-PAGE JOURNAL ====================
-  const journalClosed = document.getElementById("journalClosed");
-  const journalOpen = document.getElementById("journalOpen");
+  // ==================== FULL-SCREEN INTERACTIVE JOURNAL JOURNEY (OORJA KAPOOR INSPIRED) ====================
+  const journeyOverlay = document.getElementById("journeyOverlay");
+  const jnyCurtain = document.getElementById("jnyCurtain");
+  const jnyScrollContainer = document.getElementById("jnyScrollContainer");
+  const jnyWorldLayer = document.getElementById("jnyWorldLayer");
+  const jnyCompassMenu = document.getElementById("jnyCompassMenu");
+  const jnyTrailStar = document.getElementById("jnyTrailStar");
+  const journeyVideo = document.getElementById("journeyVideo");
+  const jnyMuteToggle = document.getElementById("jnyMuteToggle");
+  const jnyZoomToggleBtn = document.getElementById("jnyZoomToggleBtn");
 
-  function openJournalSpread() {
-    journalClosed.classList.add("hidden");
-    journalOpen.classList.remove("hidden");
+  let activeStopIndex = 0;
+  let isSummitZoomed = false;
+
+  const JNY_ICONS = {
+    laptop: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="10" y="6" width="44" height="30" rx="5" fill="#ede9fe" stroke="#c4b5fd" stroke-width="2"/><rect x="4" y="38" width="56" height="7" rx="3.5" fill="#ddd6fe"/><circle cx="24" cy="20" r="4" fill="#db2777"/><circle cx="38" cy="18" r="3.5" fill="#f59e0b"/><path d="M18 28 h14" stroke="#7c3aed" stroke-width="2" stroke-linecap="round"/></svg>`,
+    community: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><circle cx="32" cy="22" r="11" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/><circle cx="15" cy="30" r="8" fill="#fbcfe8" stroke="#ec4899" stroke-width="2"/><circle cx="49" cy="30" r="8" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="2"/><path d="M22 39 Q32 33 42 39" stroke="#f5efff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+    research: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="14" y="5" width="36" height="42" rx="6" fill="#fcfbff" stroke="#a78bfa" stroke-width="2"/><path d="M22 16 H42 M22 23 H38 M22 30 H34" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round"/><circle cx="44" cy="36" r="8" fill="#f97316"/><path d="M41 36 l2 2 4-4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    figma: `<svg viewBox="0 0 64 52" width="58" height="48" fill="none"><rect x="18" y="4" width="14" height="14" rx="7" fill="#f97316"/><rect x="32" y="4" width="14" height="14" rx="7" fill="#fb7185"/><rect x="18" y="18" width="14" height="14" rx="7" fill="#a855f7"/><circle cx="39" cy="25" r="7" fill="#38bdf8"/><path d="M18 39 a7 7 0 0 1 7-7 h7 v7 a7 7 0 1 1-14 0z" fill="#34d399"/></svg>`,
+    specs: `<svg viewBox="0 0 88 40" width="68" height="32" fill="none"><rect x="4" y="6" width="32" height="24" rx="7" fill="rgba(255,255,255,0.22)" stroke="#f5f3ff" stroke-width="2.6"/><path d="M36 16 C40 13 48 13 52 16" stroke="#f5f3ff" stroke-width="2.5" stroke-linecap="round"/><rect x="52" y="6" width="32" height="24" rx="7" fill="rgba(255,255,255,0.22)" stroke="#f5f3ff" stroke-width="2.6"/><path d="M12 13 L20 21 M60 13 L68 21" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/></svg>`,
+  };
+
+  function seedJourneyFireflies() {
+    const ffEl = document.getElementById("jnyFireflies");
+    if (!ffEl || ffEl.childElementCount > 0) return;
+    const specks = [
+      [12, 22, 5, 0], [28, 38, 4, 1.2], [44, 18, 6, 0.5], [61, 28, 4, 1.9],
+      [78, 16, 5, 0.8], [89, 34, 4, 2.3], [19, 64, 5, 1.5], [73, 52, 6, 0.3],
+      [85, 62, 4, 1.7], [38, 46, 4, 2.1], [54, 71, 5, 0.9], [92, 20, 5, 1.4],
+    ];
+    ffEl.innerHTML = specks
+      .map(
+        ([x, y, size, delay]) =>
+          `<span class="jny-firefly" style="left:${x}%; top:${y}%; width:${size}px; height:${size}px; animation-delay:${delay}s;"></span>`
+      )
+      .join("");
   }
 
-  document.getElementById("openJournalBtn").addEventListener("click", openJournalSpread);
-  document.getElementById("closeJournalBtn").addEventListener("click", () => {
-    journalOpen.classList.add("hidden");
-    journalClosed.classList.remove("hidden");
-  });
+  function selectJourneyStop(index, options = {}) {
+    const JW = DATA.journeyWorld;
+    if (!JW || !JW.stops.length) return;
+    const idx = ((index % JW.stops.length) + JW.stops.length) % JW.stops.length;
+    activeStopIndex = idx;
+    const stop = JW.stops[idx];
 
-  function renderJournalContents() {
-    const storylineEl = document.getElementById("storylineArc");
-    if (storylineEl && DATA.journalStoryline) {
-      storylineEl.innerHTML = DATA.journalStoryline
-        .map(
-          (beat) => `
-        <article class="story-beat">
-          <div class="story-beat-head">
-            <span class="story-chapter">${escapeHtml(beat.chapter)}</span>
-            <span class="story-period">${escapeHtml(beat.period)}</span>
-          </div>
-          <h4 class="story-title">${escapeHtml(beat.title)}</h4>
-          <p class="story-text">${escapeHtml(beat.story)}</p>
-          ${
-            beat.linkUrl
-              ? `<div class="story-links-row">
-                  <a class="journal-chip-link" href="${escapeHtml(beat.linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(beat.linkLabel)} &#8599;</a>
-                </div>`
-              : ""
-          }
-        </article>`
-        )
-        .join("");
+    document.getElementById("jnyActiveEyebrow").textContent = `STOP ${stop.code} OF 0${JW.stops.length} · ${stop.label.toUpperCase()}`;
+    document.getElementById("jnyVideoStageTitle").textContent = `${stop.code}. ${stop.headline}`;
+    document.getElementById("jnyStopCounter").textContent = `Stop ${stop.code} / 0${JW.stops.length}`;
+    document.getElementById("jnyCardTitle").textContent = stop.cardTitle;
+    document.getElementById("jnyCardHint").textContent = stop.cardHint;
+    document.getElementById("jnyCardVisual").innerHTML = JNY_ICONS[stop.icon] || JNY_ICONS.specs;
+
+    if (jnyTrailStar && stop.pos) {
+      jnyTrailStar.style.left = `${stop.pos[0]}%`;
+      jnyTrailStar.style.top = `${stop.pos[1]}%`;
     }
 
-    document.getElementById("pathTimeline").innerHTML = DATA.path
+    document.querySelectorAll("[data-jny-stop]").forEach((el) => {
+      const match = Number(el.getAttribute("data-jny-stop")) === idx;
+      el.classList.toggle("is-active", match);
+      if (el.getAttribute("role") === "tab") {
+        el.setAttribute("aria-selected", match ? "true" : "false");
+      }
+    });
+
+    document.querySelectorAll(".jny-chapter-card").forEach((card, cIdx) => {
+      card.classList.toggle("is-active", cIdx === idx);
+    });
+
+    if (options.scrollToChapter) {
+      const targetCard = document.getElementById(`jny-chapter-${stop.id}`);
+      if (targetCard) targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function setSummitZoom(zoomed) {
+    isSummitZoomed = Boolean(zoomed);
+    if (jnyWorldLayer) jnyWorldLayer.classList.toggle("is-summit-zoom", isSummitZoomed);
+    if (jnyZoomToggleBtn) {
+      jnyZoomToggleBtn.innerHTML = isSummitZoomed ? "Trail Panorama" : "Summit View";
+    }
+  }
+
+  function toggleCompassMenu(open) {
+    const show = typeof open === "boolean" ? open : jnyCompassMenu.classList.contains("hidden");
+    jnyCompassMenu.classList.toggle("hidden", !show);
+  }
+
+  function openJournalSpread(startStopIdx = 0) {
+    journeyOverlay.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    jnyScrollContainer.scrollTop = 0;
+    setSummitZoom(false);
+    toggleCompassMenu(false);
+
+    if (jnyCurtain) {
+      jnyCurtain.classList.remove("is-wiping");
+      void jnyCurtain.offsetWidth;
+      jnyCurtain.classList.add("is-wiping");
+    }
+
+    if (journeyVideo) {
+      journeyVideo.play().catch(() => {});
+    }
+    selectJourneyStop(startStopIdx);
+  }
+
+  function closeJournalJourney() {
+    toggleCompassMenu(false);
+    journeyOverlay.classList.add("hidden");
+    document.body.style.overflow = "";
+    if (journeyVideo) journeyVideo.pause();
+  }
+
+  document.getElementById("openJournalBtn").addEventListener("click", () => openJournalSpread(0));
+  document.getElementById("closeJournalBtn").addEventListener("click", closeJournalJourney);
+  document.getElementById("jnyFooterExitBtn").addEventListener("click", closeJournalJourney);
+  document.getElementById("jnyBrandBtn").addEventListener("click", () => {
+    jnyScrollContainer.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.getElementById("jnyBackToTopBtn").addEventListener("click", () => {
+    jnyScrollContainer.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  document.getElementById("jnyPrevStopBtn").addEventListener("click", () => {
+    setSummitZoom(false);
+    selectJourneyStop(activeStopIndex - 1);
+  });
+  document.getElementById("jnyNextStopBtn").addEventListener("click", () => {
+    setSummitZoom(false);
+    selectJourneyStop(activeStopIndex + 1);
+  });
+  document.getElementById("jnyMilestoneCard").addEventListener("click", () => {
+    selectJourneyStop(activeStopIndex, { scrollToChapter: true });
+  });
+  document.getElementById("jnyReadChapterBtn").addEventListener("click", () => {
+    selectJourneyStop(activeStopIndex, { scrollToChapter: true });
+  });
+
+  if (jnyZoomToggleBtn) {
+    jnyZoomToggleBtn.addEventListener("click", () => setSummitZoom(!isSummitZoomed));
+  }
+  document.getElementById("jnySummitChar").addEventListener("click", () => {
+    setSummitZoom(!isSummitZoomed);
+    if (!isSummitZoomed) {
+      showToast("Full trail revealed — pick any stop!");
+    } else {
+      showToast("Summit close-up · Plaksha with clear specs!");
+    }
+  });
+
+  document.getElementById("jnyCompassBtn").addEventListener("click", () => toggleCompassMenu());
+  document.getElementById("jnyCompassBackdrop").addEventListener("click", () => toggleCompassMenu(false));
+  document.getElementById("jnyCompassBackBtn").addEventListener("click", () => toggleCompassMenu(false));
+
+  if (jnyMuteToggle && journeyVideo) {
+    jnyMuteToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      journeyVideo.muted = !journeyVideo.muted;
+      if (!journeyVideo.muted) journeyVideo.play().catch(() => {});
+      jnyMuteToggle.textContent = journeyVideo.muted ? "Sound: Off" : "Sound: On";
+    });
+  }
+
+  function renderJournalContents() {
+    const JW = DATA.journeyWorld;
+    if (!JW) return;
+
+    seedJourneyFireflies();
+
+    document.getElementById("jnyTopNav").innerHTML = JW.stops
       .map(
-        (p) => `
-      <div class="path-row">
-        <div>
-          <div class="path-role">${escapeHtml(p.role)}</div>
-          <div class="path-org">${escapeHtml(p.org)} · ${escapeHtml(p.highlight)}</div>
+        (s, idx) =>
+          `<button class="jny-trail-pill" type="button" data-jny-stop="${idx}">${escapeHtml(s.code)} ${escapeHtml(s.label)}</button>`
+      )
+      .join("");
+
+    document.getElementById("jnyWaypointsLayer").innerHTML = JW.stops
+      .map(
+        (s, idx) => `
+      <button class="jny-waypoint-dot" type="button" data-jny-stop="${idx}" style="left:${s.pos[0]}%; top:${s.pos[1]}%;" aria-label="Stop ${escapeHtml(s.code)}: ${escapeHtml(s.label)}">
+        <span class="jny-wp-square"></span>
+        <span class="jny-wp-tooltip">${escapeHtml(s.code)} · ${escapeHtml(s.label)}</span>
+      </button>`
+      )
+      .join("");
+
+    document.getElementById("jnyCompassLinks").innerHTML = JW.stops
+      .map(
+        (s, idx) => `
+      <button class="jny-compass-link-row" type="button" data-jny-compass-stop="${idx}">
+        <span class="jny-compass-num">${escapeHtml(s.code)}</span>
+        <span>${escapeHtml(s.label)}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </button>`
+      )
+      .join("");
+
+    document.getElementById("jnyFilterTabs").innerHTML = JW.stops
+      .map(
+        (s, idx) =>
+          `<button class="jny-filter-tab" type="button" role="tab" data-jny-stop="${idx}" aria-selected="false">${escapeHtml(s.code)} · ${escapeHtml(s.label)}</button>`
+      )
+      .join("");
+
+    document.getElementById("jnyChaptersList").innerHTML = JW.stops
+      .map(
+        (s, idx) => `
+      <article id="jny-chapter-${escapeHtml(s.id)}" class="jny-chapter-card" data-jny-chapter="${idx}">
+        <div class="jny-ch-top">
+          <div class="jny-ch-num-wrap">
+            <span class="jny-ch-num">${escapeHtml(s.code)}</span>
+            <div>
+              <span class="jny-ch-period">${escapeHtml(s.period)}</span>
+              <div class="jny-ch-org">${escapeHtml(s.org)}</div>
+            </div>
+          </div>
+          <span class="jny-ch-tag">${escapeHtml(s.label)}</span>
+        </div>
+
+        <h3 class="jny-ch-headline">${escapeHtml(s.headline)}</h3>
+        <p class="jny-ch-summary">${escapeHtml(s.summary)}</p>
+
+        ${
+          s.metrics && s.metrics.length
+            ? `<div class="jny-ch-metrics">
+                ${s.metrics
+                  .map(
+                    (m) => `
+                  <div class="jny-ch-metric">
+                    <strong>${escapeHtml(m.v)}</strong>
+                    <span>${escapeHtml(m.k)}</span>
+                  </div>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+
+        ${
+          s.processSteps && s.processSteps.length
+            ? `<div class="jny-process-grid">
+                ${s.processSteps
+                  .map(
+                    (ps) => `
+                  <div class="jny-process-step">
+                    <span class="jny-ps-num">${escapeHtml(ps.n)}</span>
+                    <strong>${escapeHtml(ps.title)}</strong>
+                    <p>${escapeHtml(ps.desc)}</p>
+                  </div>`
+                  )
+                  .join("")}
+              </div>`
+            : ""
+        }
+
+        <ul class="jny-ch-bullets">
+          ${s.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
+        </ul>
+
+        <div class="jny-ch-actions">
+          ${(s.links || [])
+            .map(
+              (lk) =>
+                `<a class="${lk.primary ? "jny-orange-btn" : "jny-ghost-btn"}" href="${escapeHtml(lk.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lk.label)} &#8599;</a>`
+            )
+            .join("")}
           ${
-            p.link || p.modalId
-              ? `<div class="path-item-actions">
-                  ${p.link ? `<a class="journal-chip-link" href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.linkLabel || "View Link")} &#8599;</a>` : ""}
-                  ${p.modalId ? `<button class="path-detail-btn" type="button" data-open-case="${escapeHtml(p.modalId)}">Details &#8599;</button>` : ""}
-                </div>`
+            s.modalId
+              ? `<button class="jny-ghost-btn" type="button" data-open-case="${escapeHtml(s.modalId)}">Full Details &amp; Tags &#8599;</button>`
               : ""
           }
         </div>
-        <div class="path-period">${escapeHtml(p.period)}</div>
+      </article>`
+      )
+      .join("");
+
+    document.getElementById("jnyHumanHeading").textContent = JW.human.heading;
+    document.getElementById("jnyHumanParagraphs").innerHTML = JW.human.paragraphs
+      .map((p) => `<p>${escapeHtml(p)}</p>`)
+      .join("");
+
+    document.getElementById("jnyArtifactsList").innerHTML = (DATA.journalLinks || [])
+      .map(
+        (item) => `
+      <div class="jny-vault-item">
+        <div class="jny-vault-main">
+          <span class="jny-vault-badge">${escapeHtml(item.badge)}</span>
+          <div class="jny-vault-name">${escapeHtml(item.title)}</div>
+          <div class="jny-vault-meta">${escapeHtml(item.meta)}</div>
+        </div>
+        <div class="jny-vault-actions">
+          ${item.modalId ? `<button class="jny-mini-btn" type="button" data-open-case="${escapeHtml(item.modalId)}">Story</button>` : ""}
+          <a class="jny-mini-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>
+        </div>
       </div>`
       )
       .join("");
 
-    const spotlightEl = document.getElementById("designSpotlight");
-    if (spotlightEl && DATA.designSpotlight) {
-      const sp = DATA.designSpotlight;
-      spotlightEl.innerHTML = `
-        <div class="spotlight-badge-row">
-          <span class="spotlight-badge">${escapeHtml(sp.badge)}</span>
-          <span class="story-period">${escapeHtml(sp.period)}</span>
-        </div>
-        <h4 class="spotlight-title">${escapeHtml(sp.title)}</h4>
-        <p class="spotlight-desc">${escapeHtml(sp.summary)}</p>
-        <div class="process-steps">
-          ${sp.steps
-            .map(
-              (s) => `
-            <div class="process-step">
-              <div class="process-step-num">${escapeHtml(s.n)}</div>
-              <div class="process-step-title">${escapeHtml(s.title)}</div>
-              <div class="process-step-desc">${escapeHtml(s.desc)}</div>
-            </div>`
-            )
-            .join("")}
-        </div>
-        <div class="spotlight-actions">
-          <a class="spotlight-primary-btn" href="${escapeHtml(sp.figmaUrl)}" target="_blank" rel="noopener noreferrer">Open FST in Figma &#8599;</a>
-          <button class="path-detail-btn" type="button" data-open-case="${escapeHtml(sp.modalId)}">Full Sphere3Verse Story &#8599;</button>
-        </div>`;
-    }
-
-    const linksEl = document.getElementById("journalLinksList");
-    if (linksEl && DATA.journalLinks) {
-      linksEl.innerHTML = DATA.journalLinks
-        .map(
-          (item) => `
-        <div class="jlink-card">
-          <div class="jlink-main">
-            <span class="jlink-tag">${escapeHtml(item.badge)}</span>
-            <div class="jlink-title">${escapeHtml(item.title)}</div>
-            <div class="jlink-meta">${escapeHtml(item.meta)}</div>
-          </div>
-          <div class="jlink-actions">
-            ${item.modalId ? `<button class="path-detail-btn" type="button" data-open-case="${escapeHtml(item.modalId)}">Story</button>` : ""}
-            <a class="journal-chip-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>
-          </div>
-        </div>`
-        )
-        .join("");
-    }
-
-    document.getElementById("certCardsList").innerHTML = DATA.certifications
+    document.getElementById("jnyCertsList").innerHTML = DATA.certifications
       .map((c) => {
         const inner = `
-          <div>
-            <div class="cert-title">${escapeHtml(c.title)}</div>
-            <div class="cert-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div>
+          <div class="jny-vault-main">
+            <div class="jny-vault-name">${escapeHtml(c.title)}</div>
+            <div class="jny-vault-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div>
           </div>
-          ${c.url ? `<span class="cert-arrow" aria-hidden="true">&#8599;</span>` : ""}`;
+          ${c.url ? `<span class="jny-cert-arrow" aria-hidden="true">&#8599;</span>` : ""}`;
         return c.url
-          ? `<a class="cert-item cert-item-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-          : `<div class="cert-item">${inner}</div>`;
+          ? `<a class="jny-vault-item jny-vault-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          : `<div class="jny-vault-item">${inner}</div>`;
       })
       .join("");
 
-    bindCaseTriggers(journalOpen);
+    journeyOverlay.querySelectorAll("[data-jny-stop]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-jny-stop"));
+        setSummitZoom(false);
+        const scrollToo = btn.classList.contains("jny-trail-pill") || btn.classList.contains("jny-filter-tab");
+        selectJourneyStop(idx, { scrollToChapter: scrollToo });
+      });
+    });
+
+    journeyOverlay.querySelectorAll("[data-jny-compass-stop]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.getAttribute("data-jny-compass-stop"));
+        toggleCompassMenu(false);
+        setSummitZoom(false);
+        selectJourneyStop(idx, { scrollToChapter: true });
+      });
+    });
+
+    bindCaseTriggers(journeyOverlay);
+    selectJourneyStop(0);
   }
 
   // ==================== COMPLETE SKILLS MATRIX ====================
@@ -711,7 +920,14 @@
 
   document.getElementById("modalBackdrop").addEventListener("click", () => detailModal.classList.add("hidden"));
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") detailModal.classList.add("hidden");
+    if (e.key !== "Escape") return;
+    if (!detailModal.classList.contains("hidden")) {
+      detailModal.classList.add("hidden");
+    } else if (!jnyCompassMenu.classList.contains("hidden")) {
+      toggleCompassMenu(false);
+    } else if (!journeyOverlay.classList.contains("hidden")) {
+      closeJournalJourney();
+    }
   });
 
   // ==================== GLOBAL BUTTONS ====================

@@ -14,7 +14,7 @@
   <!-- Light Ambient Butterflies & Skill-Banknote Confetti Canvas -->
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
-  <!-- ==================== TACTILE STAMP ENTRY RITUAL (KONICA + PRANAV) ==================== -->
+    <!-- ==================== TACTILE STAMP ENTRY RITUAL (KONICA + PRANAV + SPECS) ==================== -->
   <div id="entryOverlay" class="entry-overlay">
     <div class="entry-top-meta">
       <span>plaksha.cv</span>
@@ -22,9 +22,10 @@
     </div>
 
     <button id="entrySwatchBtn" class="entry-swatch" type="button" aria-label="Stamp to enter plaksha.cv">
-      <div class="swatch-eyes" aria-hidden="true">
-        <span class="eye-socket"><span class="eye-pupil"></span></span>
-        <span class="eye-socket"><span class="eye-pupil"></span></span>
+      <div class="swatch-eyes swatch-specs" aria-hidden="true">
+        <span class="spec-lens"><span class="eye-socket"><span class="eye-pupil"></span></span></span>
+        <span class="spec-bridge"></span>
+        <span class="spec-lens"><span class="eye-socket"><span class="eye-pupil"></span></span></span>
       </div>
       <div class="swatch-title">Enter</div>
       <div class="swatch-stamp-box" id="stampTargetBox">
@@ -57,11 +58,12 @@
         <a class="nav-link" href="#skillsSection" data-nav="skills">Skills</a>
         <a class="nav-link" href="#contactFooter" data-nav="contact">Contact</a>
       </div>
-      <!-- Dynamic Tracking-Eye Island (Pranav style) -->
+      <!-- Dynamic Tracking-Eye Island (Pranav style + Specs) -->
       <div class="nav-eye-island" title="Scroll & cursor tracker">
-        <div class="island-eyes" aria-hidden="true">
-          <span class="eye-socket sm"><span class="eye-pupil"></span></span>
-          <span class="eye-socket sm"><span class="eye-pupil"></span></span>
+        <div class="island-eyes island-specs" aria-hidden="true">
+          <span class="spec-lens sm"><span class="eye-socket sm"><span class="eye-pupil"></span></span></span>
+          <span class="spec-bridge sm"></span>
+          <span class="spec-lens sm"><span class="eye-socket sm"><span class="eye-pupil"></span></span></span>
         </div>
         <span id="navHintText" class="island-hint">Hero</span>
         <svg class="scroll-ring" viewBox="0 0 24 24" aria-hidden="true">
@@ -147,65 +149,32 @@
       </div>
     </section>
 
-    <!-- 3. INTERACTIVE 2-PAGE JOURNAL & PATH (SMRITI NOTEBOOK + PRANAV TIMELINE) -->
+    <!-- 3. INTERACTIVE JOURNAL COVER -> OPENS FULL JOURNEY WORLD (OORJA KAPOOR INSPIRED + SPECS + VIDEO) -->
     <section id="journalSection" class="journal-section">
       <div class="section-container">
         <div class="section-head center">
-          <span class="section-eyebrow">ABOUT &amp; THE PATH</span>
+          <span class="section-eyebrow">ABOUT &amp; THE JOURNEY</span>
           <h2 class="section-title">Open Plaksha's <span class="hand-script">Journal</span></h2>
         </div>
 
-        <!-- Closed Journal Cover (Click to Unseal & Open 2-Page Dotted Spread!) -->
+        <!-- Closed Journal Cover (Click to launch full interactive Mountain Trail Journey!) -->
         <div id="journalClosed" class="journal-closed-wrap">
           <button id="openJournalBtn" class="journal-cover" type="button">
             <div class="journal-spine"></div>
             <div class="journal-cover-face">
               <div class="journal-wax-seal">&#10047;</div>
+              <div class="journal-cover-specs" aria-hidden="true">
+                <svg viewBox="0 0 88 30" width="66" height="22" fill="none">
+                  <rect x="3" y="4" width="33" height="22" rx="6" stroke="currentColor" stroke-width="2.2" fill="rgba(255,255,255,0.12)" />
+                  <path d="M36 12C39.5 10 48.5 10 52 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                  <rect x="52" y="4" width="33" height="22" rx="6" stroke="currentColor" stroke-width="2.2" fill="rgba(255,255,255,0.12)" />
+                </svg>
+              </div>
               <div class="journal-cover-title">Plaksha's<br />Journal</div>
-              <div class="journal-cover-meta">Storyline · UI/UX · Internships · Certs</div>
-              <span class="journal-tap-pill">Tap to open spread &#8594;</span>
+              <div class="journal-cover-meta">UI/UX · IEEE Research · Secretary · Video</div>
+              <span class="journal-tap-pill">Enter my journey &#8594;</span>
             </div>
           </button>
-        </div>
-
-        <!-- Open 2-Page Dotted Grid Notebook Spread -->
-        <div id="journalOpen" class="journal-spread hidden">
-          <button id="closeJournalBtn" class="journal-close-pill" type="button">&times; Close Journal</button>
-
-          <div class="spread-grid">
-            <!-- Left Dotted Page: Narrative Storyline + Experience & Internships + Taped Sticky Note -->
-            <div class="notebook-page page-left">
-              <div class="page-label">01 · STORYLINE &amp; INTERNSHIPS</div>
-              <h3 class="page-heading">From Code to UI/UX</h3>
-              <div id="storylineArc" class="storyline-arc"></div>
-
-              <div class="sub-block-label">EXPERIENCE &amp; EDUCATION PATH</div>
-              <div id="pathTimeline" class="path-list"></div>
-
-              <div class="sticky-note">
-                <div class="sticky-tape"></div>
-                <strong>Today</strong>
-                <p>Designing brand narratives, UI systems &amp; my Figma portfolio case study while scaling NAT.</p>
-              </div>
-            </div>
-
-            <!-- Right Dotted Page: Sphere3Verse Client Process, Design Artifact Links & Certs -->
-            <div class="notebook-page page-right">
-              <div class="page-label">02 · UI/UX CRAFT &amp; ARTIFACTS</div>
-              <h3 class="page-heading">Sphere3Verse, Design Links &amp; Certs</h3>
-              <div id="designSpotlight" class="design-spotlight"></div>
-
-              <div class="sub-block-label">FIGMA, CASE STUDY &amp; REPO LINKS</div>
-              <div id="journalLinksList" class="journal-links-list"></div>
-
-              <div class="sub-block-label">CERTIFICATIONS &amp; HONORS</div>
-              <div id="certCardsList" class="cert-cards-list"></div>
-
-              <div class="page-quote">
-                "Always combining design, storytelling, and audience insights—not just building interfaces, shaping how brands build trust."
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -244,6 +213,313 @@
       </div>
     </footer>
   </main>
+
+  <!-- ==================== FULL-SCREEN INTERACTIVE JOURNAL JOURNEY WORLD ==================== -->
+  <div id="journeyOverlay" class="jny-overlay hidden" role="dialog" aria-modal="true" aria-label="Plaksha's Interactive Journal Journey">
+    <div id="jnyCurtain" class="jny-curtain" aria-hidden="true"></div>
+
+    <!-- Sticky Scenic Top Bar -->
+    <header class="jny-topbar">
+      <button id="jnyBrandBtn" class="jny-wordmark" type="button">
+        <span>PLAKSHA SHARMA</span>
+        <span class="jny-wordmark-tag">Journal</span>
+      </button>
+
+      <nav id="jnyTopNav" class="jny-trail-pills" aria-label="Journey chapters"></nav>
+
+      <div class="jny-top-actions">
+        <button id="jnyCompassBtn" class="jny-icon-btn" type="button" aria-label="Open journey compass" title="Compass Menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9">
+            <circle cx="12" cy="12" r="9" />
+            <polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
+        <button id="closeJournalBtn" class="jny-exit-btn" type="button">&times; Portfolio</button>
+      </div>
+    </header>
+
+    <!-- Oorja-Inspired 2-Card Compass Menu Overlay -->
+    <div id="jnyCompassMenu" class="jny-compass-overlay hidden">
+      <div id="jnyCompassBackdrop" class="jny-compass-backdrop"></div>
+      <div class="jny-compass-grid">
+        <div class="jny-compass-card jny-compass-note">
+          <div class="jny-note-script">THANK YOU SO MUCH<br />FOR EXPLORING MY TRAIL &#10047;</div>
+          <div class="jny-compass-video-wrap">
+            <video src="assets/plaksha-journey.mp4" autoplay loop muted playsinline preload="metadata"></video>
+            <span class="jny-specs-pill">
+              <svg viewBox="0 0 44 18" width="18" height="8" fill="none" aria-hidden="true"><rect x="1" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/><path d="M17 7 C19.5 5.5 24.5 5.5 27 7" stroke="currentColor" stroke-width="2"/><rect x="27" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/></svg>
+              Clear Specs · Jammu &rarr; UK
+            </span>
+          </div>
+          <p class="jny-note-sub">Code, AI accessibility research, IEEE Secretary governance &amp; UI/UX storytelling—all in one trail.</p>
+        </div>
+        <div class="jny-compass-card jny-compass-nav">
+          <div class="jny-compass-label">COMPASS · JUMP TO CHAPTER</div>
+          <div id="jnyCompassLinks" class="jny-compass-links"></div>
+          <div class="jny-compass-socials">
+            <a href="https://www.figma.com/@designershefi" target="_blank" rel="noopener noreferrer">FIGMA &#8599;</a>
+            <a href="https://www.linkedin.com/in/plaksha" target="_blank" rel="noopener noreferrer">LINKEDIN &#8599;</a>
+            <a href="https://github.com/plakshaa" target="_blank" rel="noopener noreferrer">GITHUB &#8599;</a>
+          </div>
+          <div class="jny-compass-footer-btns">
+            <a class="jny-orange-btn" href="mailto:learnwithplaksha@gmail.com">CONTACT ME &#8599;</a>
+            <button id="jnyCompassBackBtn" class="jny-ghost-btn" type="button">Close Menu</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Journey Body -->
+    <div id="jnyScrollContainer" class="jny-scroll">
+
+      <!-- SCENE 1: INTERACTIVE LAVENDER MOUNTAIN TRAIL + CLEAR-SPECS CHARACTER + VIDEO -->
+      <section id="jnyTrailStage" class="jny-trail-hero">
+        <div id="jnyWorldLayer" class="jny-world-layer">
+          <!-- Atmospheric Stars & Twilight Particles -->
+          <div id="jnyFireflies" class="jny-fireflies" aria-hidden="true"></div>
+
+          <!-- Painterly Twilight Sky, Clouds, Mountain Ridge, Dashed Trail & Summit Plaksha with Specs -->
+          <svg class="jny-mountain-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="jnySkyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#090514" />
+                <stop offset="48%" stop-color="#221048" />
+                <stop offset="78%" stop-color="#6b2178" />
+                <stop offset="100%" stop-color="#c2410c" />
+              </linearGradient>
+              <radialGradient id="jnySunGlow" cx="76%" cy="34%" r="48%">
+                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.52" />
+                <stop offset="38%" stop-color="#db2777" stop-opacity="0.34" />
+                <stop offset="75%" stop-color="#6d28d9" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#090514" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="jnyPeakMain" x1="0.3" y1="0" x2="0.7" y2="1">
+                <stop offset="0%" stop-color="#4c1d95" />
+                <stop offset="45%" stop-color="#23123f" />
+                <stop offset="100%" stop-color="#090512" />
+              </linearGradient>
+              <linearGradient id="jnyPeakLit" x1="0.2" y1="0" x2="0.8" y2="1">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.78" />
+                <stop offset="40%" stop-color="#c084fc" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#140b24" stop-opacity="0.95" />
+              </linearGradient>
+            </defs>
+
+            <rect width="1200" height="720" fill="url(#jnySkyGrad)" />
+            <rect width="1200" height="720" fill="url(#jnySunGlow)" />
+
+            <!-- Soft painted dusk clouds -->
+            <g opacity="0.55">
+              <ellipse cx="320" cy="195" rx="220" ry="44" fill="#c084fc" opacity="0.22" />
+              <ellipse cx="470" cy="240" rx="190" ry="38" fill="#fb7185" opacity="0.28" />
+              <ellipse cx="640" cy="155" rx="160" ry="32" fill="#fdba74" opacity="0.26" />
+              <ellipse cx="990" cy="275" rx="210" ry="42" fill="#f97316" opacity="0.24" />
+            </g>
+
+            <!-- Distant Horizon Silhouettes -->
+            <path d="M0 640 L170 545 L320 595 L490 520 L650 580 L1030 515 L1200 570 L1200 720 L0 720 Z" fill="#130926" opacity="0.78" />
+
+            <!-- Primary Mountain Peak -->
+            <path d="M150 720 L380 565 L485 485 L595 385 L685 280 L760 192 L800 230 L920 380 L1055 550 L1200 720 Z" fill="url(#jnyPeakMain)" />
+            <!-- Warm sunlit right ridge -->
+            <path d="M760 192 L800 230 L920 380 L1055 550 L1200 720 L805 720 L755 480 L725 320 Z" fill="url(#jnyPeakLit)" />
+            <!-- Violet ridge folds -->
+            <path d="M485 485 L595 385 L685 470 L590 720 L250 720 Z" fill="#0d0719" opacity="0.72" />
+
+            <!-- Winding Dotted Trail through exact Waypoints -->
+            <path
+              id="jnyTrailPath"
+              d="M 280 685 Q 350 620 420 570 T 520 482 T 605 390 T 680 302 Q 718 258 742 224 L 758 198"
+              fill="none"
+              stroke="#f3e8ff"
+              stroke-width="2.6"
+              stroke-dasharray="7 9"
+              stroke-linecap="round"
+              opacity="0.88"
+            />
+          </svg>
+
+          <!-- Summit Plaksha Character Illustration (Wavy Dark Hair + Crimson Sweater + SIGNATURE CLEAR RECTANGULAR SPECS!) -->
+          <button id="jnySummitChar" class="jny-summit-char" type="button" aria-label="Plaksha at summit with clear specs — toggle zoom or greeting">
+            <span class="jny-summit-bubble" aria-hidden="true">Hi! I wear clear specs too · Tap stops!</span>
+            <svg class="jny-plaksha-svg" viewBox="0 0 110 135" width="94" height="115" fill="none">
+              <!-- Aura behind character -->
+              <circle cx="55" cy="48" r="34" fill="#c084fc" opacity="0.18" />
+              <!-- Legs / Trousers -->
+              <path d="M43 86 L39 124 L49 124 L53 96 L57 124 L67 124 L63 86 Z" fill="#1e1b2e" />
+              <!-- Shoes -->
+              <ellipse cx="43" cy="126" rx="7" ry="3.5" fill="#f5efff" />
+              <ellipse cx="63" cy="126" rx="7" ry="3.5" fill="#f5efff" />
+              <!-- Crimson Sweater Torso (matching her real video!) -->
+              <path d="M38 56 Q55 50 72 56 L76 88 Q55 92 34 88 Z" fill="#9f1239" />
+              <!-- Collar & Bracelet Hand Pose -->
+              <path d="M46 53 Q55 58 64 53" stroke="#be123c" stroke-width="4" stroke-linecap="round" />
+              <path d="M38 59 L25 76 L35 80" stroke="#9f1239" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="35" cy="80" r="3.5" fill="#f472b6" />
+              <!-- Pink bead bracelet dot -->
+              <path d="M72 59 L82 78" stroke="#9f1239" stroke-width="6.5" stroke-linecap="round" />
+              <!-- Curly Dark Hair silhouette -->
+              <path d="M35 32 Q31 14 55 12 Q79 14 75 32 Q80 42 73 48 L37 48 Q30 42 35 32 Z" fill="#18121e" />
+              <circle cx="36" cy="24" r="7" fill="#18121e" />
+              <circle cx="74" cy="25" r="7" fill="#18121e" />
+              <!-- Warm Face -->
+              <ellipse cx="55" cy="34" rx="14.5" ry="15.5" fill="#e2b49a" />
+              <!-- Hair Curls Over Forehead -->
+              <path d="M41 26 Q49 18 57 23 Q64 18 70 26" stroke="#18121e" stroke-width="5.5" stroke-linecap="round" />
+              <!-- SIGNATURE CLEAR RECTANGULAR GLASSES -->
+              <rect x="42" y="29" width="11.5" height="9" rx="2.5" fill="rgba(255,255,255,0.28)" stroke="#f5f3ff" stroke-width="1.6" />
+              <line x1="53.5" y1="32.5" x2="56.5" y2="32.5" stroke="#f5f3ff" stroke-width="1.4" />
+              <rect x="56.5" y="29" width="11.5" height="9" rx="2.5" fill="rgba(255,255,255,0.28)" stroke="#f5f3ff" stroke-width="1.6" />
+              <!-- Eyes & Warm Smile -->
+              <circle cx="48" cy="33.5" r="1.5" fill="#1f1633" />
+              <circle cx="62" cy="33.5" r="1.5" fill="#1f1633" />
+              <path d="M49.5 41 Q55 45.5 60.5 41" stroke="#7c2d12" stroke-width="1.6" stroke-linecap="round" />
+              <!-- Little Lavender Butterfly perched near shoulder -->
+              <path d="M84 52 C79 47, 79 56, 84 54 C89 56, 89 47, 84 52 Z" fill="#d8b4fe" />
+            </svg>
+          </button>
+
+          <!-- Interactive Waypoints + Animated Hand-Drawn Trail Star -->
+          <div id="jnyWaypointsLayer" class="jny-waypoints-layer"></div>
+          <div id="jnyTrailStar" class="jny-trail-star" aria-hidden="true">&#10022;</div>
+        </div>
+
+        <!-- Overlay Foreground Controls on Mountain Stage -->
+        <div class="jny-stage-ui">
+          <!-- Left Editorial Intro + Live Animated Looping Video Card -->
+          <div class="jny-hero-left">
+            <div class="jny-eyebrow-chip" id="jnyActiveEyebrow">STOP 04 OF 05 · UI/UX DESIGN JOURNEY</div>
+            <h1 class="jny-hero-serif" id="jnyHeroHeadline">I build with logic.<br />I design with <em>feeling.</em></h1>
+            <p class="jny-hero-sub">CS (AI/ML) · UI/UX @ Sphere3Verse · IEEE Author &amp; Secretary · Founder @ NAT</p>
+
+            <!-- Plaksha's Real Animation Video Portrait + Specs Pill -->
+            <div class="jny-video-portrait">
+              <div class="jny-video-frame">
+                <video id="journeyVideo" src="assets/plaksha-journey.mp4" autoplay loop muted playsinline preload="metadata"></video>
+                <button id="jnyMuteToggle" class="jny-mute-btn" type="button" title="Toggle video audio" aria-label="Toggle sound">Sound: Off</button>
+              </div>
+              <div class="jny-video-caption">
+                <div class="jny-specs-chip">
+                  <svg viewBox="0 0 44 18" width="18" height="8" fill="none" aria-hidden="true"><rect x="1" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/><path d="M17 7 C19.5 5.5 24.5 5.5 27 7" stroke="currentColor" stroke-width="2"/><rect x="27" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/></svg>
+                  Plaksha (clear specs)
+                </div>
+                <div id="jnyVideoStageTitle" class="jny-video-stage-title">Click a milestone on the mountain or scroll the story</div>
+              </div>
+            </div>
+
+            <div class="jny-cta-row">
+              <button id="jnyReadChapterBtn" class="jny-orange-btn" type="button">READ THIS JOURNEY &#8595;</button>
+              <button id="jnyZoomToggleBtn" class="jny-ghost-btn" type="button">Summit View</button>
+            </div>
+          </div>
+
+          <!-- Bottom-Right Oorja-Style Translucent Interactive Milestone Card -->
+          <div class="jny-milestone-dock">
+            <div class="jny-dock-controls">
+              <button id="jnyPrevStopBtn" class="jny-step-arrow" type="button" aria-label="Previous journey stop">&larr; Prev</button>
+              <span id="jnyStopCounter" class="jny-stop-counter">Stop 04 / 05</span>
+              <button id="jnyNextStopBtn" class="jny-step-arrow" type="button" aria-label="Next journey stop">Next &rarr;</button>
+            </div>
+            <button id="jnyMilestoneCard" class="jny-milestone-card" type="button">
+              <div id="jnyCardVisual" class="jny-card-visual"></div>
+              <div class="jny-card-text">
+                <div id="jnyCardTitle" class="jny-card-title">UI/UX Journey</div>
+                <div id="jnyCardHint" class="jny-card-hint">Sphere3Verse UK · FST Figma &rarr;</div>
+              </div>
+              <span class="jny-card-arrow" aria-hidden="true">&#10132;</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: DEEP-DIVE CHAPTERS (UI/UX, RESEARCH PAPER, IEEE SECRETARY COMMUNITY MANAGEMENT, ROOTS) -->
+      <section id="jnyChaptersSection" class="jny-chapters-section">
+        <div class="jny-section-inner">
+          <div class="jny-section-head">
+            <div>
+              <span class="jny-mono-eyebrow">COMPLETE STORYLINE &amp; CHAPTERS</span>
+              <h2 class="jny-section-serif">Five chapters along the ridge.</h2>
+            </div>
+            <div id="jnyFilterTabs" class="jny-filter-tabs" role="tablist"></div>
+          </div>
+
+          <!-- Active Chapter Featured Detail + Interactive All-5 Expedition Log -->
+          <div id="jnyChaptersList" class="jny-chapters-list"></div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: HUMAN SPLIT STORY + LOOPING VIDEO + CLEAR SPECS + CREDENTIALS -->
+      <section id="jnyHumanSection" class="jny-human-section">
+        <div class="jny-human-split">
+          <div class="jny-human-media">
+            <video src="assets/plaksha-journey.mp4" autoplay loop muted playsinline preload="metadata"></video>
+            <div class="jny-media-badges">
+              <span class="jny-specs-pill">
+                <svg viewBox="0 0 44 18" width="18" height="8" fill="none" aria-hidden="true"><rect x="1" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/><path d="M17 7 C19.5 5.5 24.5 5.5 27 7" stroke="currentColor" stroke-width="2"/><rect x="27" y="2" width="16" height="14" rx="4" stroke="currentColor" stroke-width="2.2"/></svg>
+                Clear Specs · Creative Lead
+              </span>
+              <span class="jny-specs-pill">Jammu &middot; Noida &middot; UK Remote</span>
+            </div>
+            <!-- Overlapping Lavender-Sunset Cloud Bridge (Homage to Oorja /human!) -->
+            <svg class="jny-cloud-bridge" viewBox="0 0 220 140" aria-hidden="true">
+              <defs>
+                <radialGradient id="jnyCloudGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f97316" stop-opacity="0.92" />
+                  <stop offset="55%" stop-color="#db2777" stop-opacity="0.65" />
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="110" cy="70" rx="100" ry="52" fill="url(#jnyCloudGrad)" />
+              <ellipse cx="75" cy="60" rx="56" ry="30" fill="#fb923c" opacity="0.45" />
+              <ellipse cx="145" cy="80" rx="58" ry="28" fill="#c084fc" opacity="0.35" />
+            </svg>
+          </div>
+
+          <div class="jny-human-copy">
+            <span class="jny-mono-eyebrow">BEHIND THE SPECS &amp; THE PIXELS</span>
+            <h2 id="jnyHumanHeading" class="jny-human-heading">I design like every detail holds a story. It does.</h2>
+            <div id="jnyHumanParagraphs" class="jny-human-paragraphs"></div>
+
+            <div class="jny-human-links">
+              <a class="jny-link-caps" href="https://www.figma.com/@designershefi" target="_blank" rel="noopener noreferrer">FIGMA &#8599;</a>
+              <a class="jny-link-caps" href="https://www.linkedin.com/in/plaksha" target="_blank" rel="noopener noreferrer">LINKEDIN &#8599;</a>
+              <a class="jny-link-caps" href="https://github.com/plakshaa" target="_blank" rel="noopener noreferrer">GITHUB &#8599;</a>
+              <a class="jny-orange-btn" href="mailto:learnwithplaksha@gmail.com">CONTACT ME &#8599;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Artifacts & Verified Coursera + Web3 Credentials Vault -->
+        <div class="jny-section-inner jny-vault-wrap">
+          <div class="jny-vault-cols">
+            <div>
+              <span class="jny-mono-eyebrow">DESIGN ARTIFACTS &amp; LINKS</span>
+              <h3 class="jny-vault-title">Figma Files, FigJam &amp; Code</h3>
+              <div id="jnyArtifactsList" class="jny-vault-list"></div>
+            </div>
+            <div>
+              <span class="jny-mono-eyebrow">CERTIFICATIONS &amp; HONORS</span>
+              <h3 class="jny-vault-title">UX, Design &amp; Technical Credentials</h3>
+              <div id="jnyCertsList" class="jny-vault-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: END SCENE TWILIGHT GRADIENT FOOTER (OORJA HOMAGE) -->
+      <footer class="jny-end-footer">
+        <div class="jny-end-inner">
+          <div class="jny-end-display">End Scene.</div>
+          <p class="jny-end-sub">Conceived, designed, structured &amp; shipped by Plaksha Sharma · From CSE labs &amp; IEEE halls to Sphere3Verse UK.</p>
+          <div class="jny-end-actions">
+            <button id="jnyBackToTopBtn" class="jny-ghost-btn dark-contrast" type="button">&uarr; Back to Mountain Peak</button>
+            <button id="jnyFooterExitBtn" class="jny-orange-btn" type="button">Return to Main Portfolio &rarr;</button>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
 
   <!-- ==================== CASE STUDY / FRIEND INSPECTOR MODAL ==================== -->
   <div id="detailModal" class="detail-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
