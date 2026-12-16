@@ -174,16 +174,24 @@
     return { lines: [compact], fontSize, maxLineW: singleW };
   }
 
-  function buildDropletPool(skillLabel = null) {
-    if (skillLabel) {
-      let tint = "#38bdf8";
-      for (const g of DATA.skillGroups || []) {
-        if (g.items.some((it) => it.toLowerCase() === skillLabel.toLowerCase())) {
-          tint = g.accent;
-          break;
-        }
+  function findSkillTint(label) {
+    let tint = "#38bdf8";
+    const low = String(label || "").toLowerCase();
+    for (const g of DATA.skillGroups || []) {
+      if ((g.items || []).some((it) => it.toLowerCase() === low || it.toLowerCase().includes(low))) {
+        tint = g.accent;
+        break;
       }
-      return [{ label: skillLabel, tint }];
+    }
+    return tint;
+  }
+
+  function buildDropletPool(skillInput = null) {
+    if (Array.isArray(skillInput) && skillInput.length) {
+      return skillInput.map((sk) => ({ label: String(sk || "").trim(), tint: findSkillTint(sk) })).filter((x) => x.label);
+    }
+    if (typeof skillInput === "string" && skillInput.trim()) {
+      return [{ label: skillInput.trim(), tint: findSkillTint(skillInput) }];
     }
 
     const list = [];
@@ -308,7 +316,7 @@
     ctx.restore();
   }
 
-  function triggerRainButtonEffect(sourceEl) {
+  function triggerRainButtonEffect(sourceEl, skillInput = null) {
     skillRainClickCount += 1;
     fxCanvas.dataset.rainClicks = String(skillRainClickCount);
     const r = sourceEl ? sourceEl.getBoundingClientRect() : { left: viewW / 2, width: 0, top: 40 };
@@ -319,10 +327,10 @@
       spawnRainbowArc();
       showToast("Rainbow appeared! Now watch the sunlit skill rain...");
       pendingRainbowRainTimer = setTimeout(() => {
-        spawnSkillBills(ox, -30, 42, null, { fullSky: true, sunBoost: true });
+        spawnSkillBills(ox, -30, 42, skillInput, { fullSky: true, sunBoost: true });
       }, 760);
     } else {
-      spawnSkillBills(ox, -30, 34, null, { fullSky: true });
+      spawnSkillBills(ox, -30, Array.isArray(skillInput) ? Math.max(24, skillInput.length * 2) : 34, skillInput, { fullSky: true });
       if (skillRainClickCount === 3) {
         showToast("Click one more time for a rainbow surprise!");
       } else {
@@ -806,7 +814,13 @@
           openCaseModal(prop.target);
         } else if (prop.action === "journal") {
           document.getElementById("journalSection").scrollIntoView({ behavior: "smooth" });
-          openJournalSpread(prop.id === "figma" ? 1 : 0);
+          const pages = getJournalPages();
+          const targetIdx = prop.target
+            ? Math.max(0, pages.findIndex((jp) => jp.id === prop.target))
+            : prop.id === "figma"
+            ? 1
+            : 0;
+          openJournalSpread(targetIdx);
         } else if (prop.action === "skills") {
           document.getElementById("skillsSection").scrollIntoView({ behavior: "smooth" });
         }
@@ -2329,13 +2343,14 @@
 
     document.getElementById("closeModalBtn").onclick = () => detailModal.classList.add("hidden");
     document.getElementById("mTossBtn").onclick = (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      spawnSkillBills(r.left + r.width / 2, r.top, 18, item.tags[0]);
+      triggerRainButtonEffect(e.currentTarget, item.tags && item.tags.length ? item.tags : null);
     };
     modalBody.querySelectorAll("[data-m-skill]").forEach((b) =>
       b.addEventListener("click", () => {
+        const sk = b.getAttribute("data-m-skill");
         const r = b.getBoundingClientRect();
-        spawnSkillBills(r.left + r.width / 2, r.top, 10, b.getAttribute("data-m-skill"));
+        spawnSkillBills(r.left + r.width / 2, r.top, 12, sk, { fullSky: true });
+        showToast(`${sk} sunlit droplets falling!`);
       })
     );
     detailModal.classList.remove("hidden");

@@ -40,7 +40,7 @@ window.PORTFOLIO_DATA = {
 
   // Tactile Desk Props around the Hero (Chaos vs Clean mode!)
   deskProps: [
-    { id: "nat", emoji: "🌿", title: "NAT Nonprofit ('23–'24)", note: "+30% project success · Paused in 2024", posChaos: [11, 22], posClean: [11, 22], action: "case", target: "exp-nat" },
+    { id: "nat", emoji: "🌿", title: "NAT Nonprofit ('23–'24)", note: "+30% project success · Paused in 2024", posChaos: [11, 22], posClean: [11, 22], action: "journal", target: "founder-nat" },
     { id: "github", emoji: "G", isLetter: true, color: "#10B981", title: "GitHub", note: "Hi! Peek at TrustPay, CharmCaster & APIs", posChaos: [14, 70], posClean: [8, 62], action: "friend", target: "github" },
     { id: "figma", emoji: "🎨", title: "Figma & UI/UX", note: "Sphere3Verse FST design & Figma systems", posChaos: [88, 22], posClean: [89, 22], action: "journal" },
     { id: "linkedin", emoji: "in", isLetter: true, color: "#3B82F6", title: "LinkedIn", note: "Tell me more about yourself — let's connect!", posChaos: [88, 68], posClean: [91, 62], action: "friend", target: "linkedin" },
@@ -81,11 +81,11 @@ window.PORTFOLIO_DATA = {
     },
   },
 
-  // 2x2 Featured Case Studies (Pranav metric numbers + Smriti pastel cards + Konica editorial craft)
+  // Featured Engineering Case Studies (3 core builds with direct GitHub repositories)
   caseStudies: [
     {
       id: "proj-trustpay",
-      index: "01 / 04",
+      index: "01 / 03",
       cardTheme: "theme-lavender",
       accent: "#7C3AED",
       metricHero: "Days → Sec",
@@ -104,12 +104,12 @@ window.PORTFOLIO_DATA = {
         { k: "Wallets", v: "3 Leads" },
       ],
       tags: ["Next.js", "TypeScript", "XRPL", "XRPL Hooks", "Node.js", "Express.js", "MongoDB", "JWT", "GTM Strategy"],
-      link: "https://github.com/plakshaa",
+      link: "https://github.com/plakshaa/Trustpay",
       previewType: "fintech",
     },
     {
       id: "proj-charmcaster",
-      index: "02 / 04",
+      index: "02 / 03",
       cardTheme: "theme-rose",
       accent: "#DB2777",
       metricHero: "On-Chain ID",
@@ -128,12 +128,12 @@ window.PORTFOLIO_DATA = {
         { k: "Backend", v: "Stateless TS" },
       ],
       tags: ["Farcaster Frames", "WalletConnect", "Next.js", "TypeScript", "Tailwind CSS", "Node.js", "Vercel"],
-      link: "https://github.com/plakshaa",
+      link: "https://github.com/plakshaa/fascaster-mini-app",
       previewType: "social",
     },
     {
       id: "proj-backend-platform",
-      index: "03 / 04",
+      index: "03 / 03",
       cardTheme: "theme-sky",
       accent: "#2563EB",
       metricHero: "JWT + RBAC",
@@ -152,31 +152,8 @@ window.PORTFOLIO_DATA = {
         { k: "Database", v: "MySQL" },
       ],
       tags: ["Node.js", "Express.js", "MySQL", "RESTful APIs", "JWT", "bcrypt", "SQLi Defense", "RBAC"],
-      link: "https://github.com/plakshaa",
+      link: "https://github.com/plakshaa/online_platform_backend",
       previewType: "code",
-    },
-    {
-      id: "exp-nat",
-      index: "04 / 04",
-      cardTheme: "theme-mint",
-      accent: "#059669",
-      metricHero: "+30% Impact",
-      title: "NAT — Wildlife & Environmental Tech Nonprofit",
-      org: "Founder & CEO · Jul 2023 – 2024 (Paused)",
-      summary:
-        "Founded and scaled a tech-driven public goods nonprofit from 0 to launch before pausing operations in 2024—combining community user research, Figma MVP prototyping, website launch, budget management, and brand strategy.",
-      highlights: [
-        "Increased project success rates by 30% through program evaluations, resource allocation & budget management",
-        "Led end-to-end UX/Product lifecycle: user personas, wireframes, interactive Figma prototypes & MVP web launch",
-        "Directed brand strategy, content campaigns, and multi-channel community outreach",
-      ],
-      stats: [
-        { k: "Success Rate", v: "+30%" },
-        { k: "Product", v: "Figma -> Live" },
-        { k: "Focus", v: "Public Goods" },
-      ],
-      tags: ["Leadership", "Nonprofit Mgmt", "Budgeting", "Figma", "User Research", "Product Roadmap", "Creative Strategy"],
-      previewType: "nature",
     },
   ],
 
