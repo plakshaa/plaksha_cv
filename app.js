@@ -406,6 +406,23 @@
       </div>`;
   }
 
+  function bindCaseTriggers(root = document) {
+    root.querySelectorAll("[data-open-case]").forEach((el) => {
+      if (el.dataset.boundCase) return;
+      el.dataset.boundCase = "1";
+      const open = () => openCaseModal(el.getAttribute("data-open-case"));
+      el.addEventListener("click", open);
+      if (el.tagName !== "BUTTON") {
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+      }
+    });
+  }
+
   function renderWorkGrid() {
     const caseGrid = document.getElementById("caseGrid");
     caseGrid.innerHTML = DATA.caseStudies
@@ -443,16 +460,8 @@
       )
       .join("");
 
-    document.querySelectorAll("[data-open-case]").forEach((el) => {
-      const open = () => openCaseModal(el.getAttribute("data-open-case"));
-      el.addEventListener("click", open);
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
-      });
-    });
+    bindCaseTriggers(caseGrid);
+    bindCaseTriggers(archiveGrid);
   }
 
   // ==================== INTERACTIVE 2-PAGE JOURNAL ====================
@@ -471,6 +480,30 @@
   });
 
   function renderJournalContents() {
+    const storylineEl = document.getElementById("storylineArc");
+    if (storylineEl && DATA.journalStoryline) {
+      storylineEl.innerHTML = DATA.journalStoryline
+        .map(
+          (beat) => `
+        <article class="story-beat">
+          <div class="story-beat-head">
+            <span class="story-chapter">${escapeHtml(beat.chapter)}</span>
+            <span class="story-period">${escapeHtml(beat.period)}</span>
+          </div>
+          <h4 class="story-title">${escapeHtml(beat.title)}</h4>
+          <p class="story-text">${escapeHtml(beat.story)}</p>
+          ${
+            beat.linkUrl
+              ? `<div class="story-links-row">
+                  <a class="journal-chip-link" href="${escapeHtml(beat.linkUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(beat.linkLabel)} &#8599;</a>
+                </div>`
+              : ""
+          }
+        </article>`
+        )
+        .join("");
+    }
+
     document.getElementById("pathTimeline").innerHTML = DATA.path
       .map(
         (p) => `
@@ -478,21 +511,83 @@
         <div>
           <div class="path-role">${escapeHtml(p.role)}</div>
           <div class="path-org">${escapeHtml(p.org)} · ${escapeHtml(p.highlight)}</div>
+          ${
+            p.link || p.modalId
+              ? `<div class="path-item-actions">
+                  ${p.link ? `<a class="journal-chip-link" href="${escapeHtml(p.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.linkLabel || "View Link")} &#8599;</a>` : ""}
+                  ${p.modalId ? `<button class="path-detail-btn" type="button" data-open-case="${escapeHtml(p.modalId)}">Details &#8599;</button>` : ""}
+                </div>`
+              : ""
+          }
         </div>
         <div class="path-period">${escapeHtml(p.period)}</div>
       </div>`
       )
       .join("");
 
+    const spotlightEl = document.getElementById("designSpotlight");
+    if (spotlightEl && DATA.designSpotlight) {
+      const sp = DATA.designSpotlight;
+      spotlightEl.innerHTML = `
+        <div class="spotlight-badge-row">
+          <span class="spotlight-badge">${escapeHtml(sp.badge)}</span>
+          <span class="story-period">${escapeHtml(sp.period)}</span>
+        </div>
+        <h4 class="spotlight-title">${escapeHtml(sp.title)}</h4>
+        <p class="spotlight-desc">${escapeHtml(sp.summary)}</p>
+        <div class="process-steps">
+          ${sp.steps
+            .map(
+              (s) => `
+            <div class="process-step">
+              <div class="process-step-num">${escapeHtml(s.n)}</div>
+              <div class="process-step-title">${escapeHtml(s.title)}</div>
+              <div class="process-step-desc">${escapeHtml(s.desc)}</div>
+            </div>`
+            )
+            .join("")}
+        </div>
+        <div class="spotlight-actions">
+          <a class="spotlight-primary-btn" href="${escapeHtml(sp.figmaUrl)}" target="_blank" rel="noopener noreferrer">Open FST in Figma &#8599;</a>
+          <button class="path-detail-btn" type="button" data-open-case="${escapeHtml(sp.modalId)}">Full Sphere3Verse Story &#8599;</button>
+        </div>`;
+    }
+
+    const linksEl = document.getElementById("journalLinksList");
+    if (linksEl && DATA.journalLinks) {
+      linksEl.innerHTML = DATA.journalLinks
+        .map(
+          (item) => `
+        <div class="jlink-card">
+          <div class="jlink-main">
+            <span class="jlink-tag">${escapeHtml(item.badge)}</span>
+            <div class="jlink-title">${escapeHtml(item.title)}</div>
+            <div class="jlink-meta">${escapeHtml(item.meta)}</div>
+          </div>
+          <div class="jlink-actions">
+            ${item.modalId ? `<button class="path-detail-btn" type="button" data-open-case="${escapeHtml(item.modalId)}">Story</button>` : ""}
+            <a class="journal-chip-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open &#8599;</a>
+          </div>
+        </div>`
+        )
+        .join("");
+    }
+
     document.getElementById("certCardsList").innerHTML = DATA.certifications
-      .map(
-        (c) => `
-      <div class="cert-item">
-        <div class="cert-title">${escapeHtml(c.title)}</div>
-        <div class="cert-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div>
-      </div>`
-      )
+      .map((c) => {
+        const inner = `
+          <div>
+            <div class="cert-title">${escapeHtml(c.title)}</div>
+            <div class="cert-meta">${escapeHtml(c.issuer)} · ${escapeHtml(c.tag)}</div>
+          </div>
+          ${c.url ? `<span class="cert-arrow" aria-hidden="true">&#8599;</span>` : ""}`;
+        return c.url
+          ? `<a class="cert-item cert-item-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          : `<div class="cert-item">${inner}</div>`;
+      })
       .join("");
+
+    bindCaseTriggers(journalOpen);
   }
 
   // ==================== COMPLETE SKILLS MATRIX ====================
@@ -530,7 +625,7 @@
   const modalBody = document.getElementById("modalBody");
 
   function openCaseModal(id) {
-    const item = [...DATA.caseStudies, ...DATA.archiveHighlights].find((x) => x.id === id);
+    const item = [...DATA.caseStudies, ...DATA.archiveHighlights, ...(DATA.journalCaseDetails || [])].find((x) => x.id === id);
     if (!item) return;
 
     modalBody.innerHTML = `
@@ -560,7 +655,7 @@
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-top:1px solid var(--border-hairline); padding-top:14px;">
         <button id="mTossBtn" class="btn-soft-pill" type="button">&#128184; Toss Skill Bills</button>
-        ${item.link ? `<a class="btn-primary-pill" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">View on GitHub &#8599;</a>` : ""}
+        ${item.link ? `<a class="btn-primary-pill" href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.linkLabel || "View on GitHub")} &#8599;</a>` : ""}
       </div>`;
 
     document.getElementById("closeModalBtn").onclick = () => detailModal.classList.add("hidden");

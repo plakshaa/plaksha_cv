@@ -18,11 +18,12 @@ window.PORTFOLIO_DATA = {
   email: "learnwithplaksha@gmail.com",
   github: "https://github.com/plakshaa",
   linkedin: "https://www.linkedin.com/in/plaksha",
+  figmaProfile: "https://www.figma.com/@designershefi",
 
   heroHeadlinePre: "I engineer systems & craft experiences that feel ",
   heroHeadlineHighlight: "effortless.",
   heroSub:
-    "CS & AI/ML (8.1 CGPA) · Full-Stack & Web3 Builder · Founder @ NAT · IEEE Xplore Author · SheFi Scholar (S13)",
+    "CS & AI/ML (8.2 CGPA) · Full-Stack & Web3 Builder · UI/UX @ Sphere3Verse · Founder @ NAT · IEEE Xplore Author",
 
   // Skill banknotes / confetti tossed on stamp entry & skill clicks
   skillBills: [
@@ -41,11 +42,11 @@ window.PORTFOLIO_DATA = {
   deskProps: [
     { id: "nat", emoji: "🌿", title: "NAT Nonprofit", note: "+30% project success · Founder & CEO", posChaos: [8, 22], posClean: [4, 24], action: "case", target: "exp-nat" },
     { id: "github", emoji: "G", isLetter: true, color: "#10B981", title: "GitHub", note: "Hi! Peek at TrustPay, CharmCaster & APIs", posChaos: [15, 72], posClean: [4, 62], action: "friend", target: "github" },
-    { id: "figma", emoji: "🎨", title: "Figma & UI/UX", note: "Wireframes, prototypes & user flows", posChaos: [82, 20], posClean: [88, 24], action: "skills" },
+    { id: "figma", emoji: "🎨", title: "Figma & UI/UX", note: "Sphere3Verse FST design & Figma systems", posChaos: [82, 20], posClean: [88, 24], action: "journal" },
     { id: "linkedin", emoji: "in", isLetter: true, color: "#3B82F6", title: "LinkedIn", note: "Tell me more about yourself — let's connect!", posChaos: [85, 68], posClean: [88, 62], action: "friend", target: "linkedin" },
     { id: "ieee", emoji: "📄", title: "IEEE Xplore", note: "Published AI accessibility research (Feb 2025)", posChaos: [22, 84], posClean: [12, 78], action: "case", target: "edu-ieee-paper" },
     { id: "mail", emoji: "@", isLetter: true, color: "#EC4899", title: "Email Sprite", note: "learnwithplaksha@gmail.com", posChaos: [75, 84], posClean: [84, 78], action: "friend", target: "email" },
-    { id: "coffee", emoji: "☕", title: "Fuel", note: "Researching blockchain multitenancy & Spanish", posChaos: [11, 46], posClean: [5, 43], action: "journal" },
+    { id: "coffee", emoji: "☕", title: "Fuel", note: "UI/UX storytelling, design systems & Spanish", posChaos: [11, 46], posClean: [5, 43], action: "journal" },
     { id: "bills", emoji: "💸", title: "Skill Currency", note: "Click to toss skill banknotes!", posChaos: [86, 44], posClean: [88, 43], action: "rain" },
   ],
 
@@ -184,21 +185,24 @@ window.PORTFOLIO_DATA = {
     {
       id: "exp-internship",
       badge: "Internship · Jul–Aug 2024",
-      title: "Full Stack MERN Developer Intern — Programming Pathshala",
-      org: "Noida, UP",
-      metricHero: "MERN Stack",
+      title: "Intern (UI & Full Stack MERN) — Programming Pathshala",
+      org: "Noida, Uttar Pradesh",
+      metricHero: "MERN + UI",
       summary:
-        "Designed and developed a responsive, scalable MERN web app using React Hooks, component architecture, state management, RESTful Node/Express APIs, MongoDB, and Git workflows.",
+        "Developed a responsive web application emphasizing intuitive user interaction, clean interface design, visual clarity, and improved information flow across web pages while collaborating with peers and deploying on GitHub.",
       highlights: [
-        "Built accessible, modern UI components with React.js and CSS frameworks",
-        "Engineered and consumed RESTful APIs with Node.js, Express.js & MongoDB",
+        "Implemented UI components enhancing visual clarity, accessibility, and front-end consistency",
+        "Improved information flow and layout coherence across pages, translating user needs into structured components",
+        "Engineered RESTful Node.js/Express APIs with MongoDB and maintained the codebase on GitHub",
       ],
       stats: [
-        { k: "Frontend", v: "React.js" },
+        { k: "Frontend", v: "React + UI" },
         { k: "Backend", v: "Node / Express" },
         { k: "DB", v: "MongoDB" },
       ],
       tags: ["React.js", "JavaScript (ES6+)", "Node.js", "Express.js", "MongoDB", "HTML5", "CSS3", "Git"],
+      link: "https://github.com/plakshaa/Website-MERN",
+      linkLabel: "View Website-MERN Repo",
     },
     {
       id: "exp-ieee-sec",
@@ -258,23 +262,250 @@ window.PORTFOLIO_DATA = {
     },
   ],
 
-  // Path / Timeline Table (Pranav style)
-  path: [
-    { role: "Founder & CEO", org: "NAT (Tech Nonprofit)", period: "Jul 2023 – Present", highlight: "+30% project success · Figma MVP" },
-    { role: "Full Stack MERN Intern", org: "Programming Pathshala", period: "Jul – Aug 2024", highlight: "React.js · Node.js · MongoDB" },
-    { role: "Secretary", org: "IEEE SB MIET", period: "Jan – Dec 2024", highlight: "-65% conflicts · +35% efficiency" },
-    { role: "Public Rep & Treasurer", org: "IEEE SB MIET", period: "Jan – Dec 2023", highlight: "+40% engagement · -15% discrepancies" },
-    { role: "SheFi Scholar (S13) & Dev3Pack", org: "Ethereum Ecosystem", period: "Feb 2025 – Present", highlight: "DeFi · Smart Contracts · Workshops" },
-    { role: "B.E. CSE (AI/ML Specialization)", org: "MIET Jammu", period: "Nov 2022 – Jun 2026", highlight: "8.1 / 10 CGPA · IEEE Paper" },
-    { role: "Class 12 & 10 Distinction", org: "Wazir Janki Nath HSS", period: "Apr 2018 – May 2021", highlight: "95.8% (12th) · 92.8% (10th)" },
+  // Narrative Storyline from Resume (Inside Journal Page 01)
+  journalStoryline: [
+    {
+      chapter: "Ch. 01 · Systems & User Flow",
+      period: "2022 – Aug 2024",
+      title: "Engineering Roots to Human-Centered UI",
+      story:
+        "Began in B.Tech CSE (AI/ML, 8.2 CGPA) at MIET Jammu. During my Jul–Aug 2024 internship at Programming Pathshala (Noida), I turned user needs into structured React components, refined layout coherence, and shipped a responsive MERN app on GitHub.",
+      linkLabel: "Website-MERN Repo",
+      linkUrl: "https://github.com/plakshaa/Website-MERN",
+    },
+    {
+      chapter: "Ch. 02 · Leadership & Empathy",
+      period: "2023 – 2025",
+      title: "Community Storytelling, Research & NAT",
+      story:
+        "As IEEE SB MIET Secretary & Treasurer and Founder @ NAT, I saw how design builds trust—shipping a Figma-to-web MVP (+30% program success), publishing assistive AI research on IEEE Xplore, and crafting empathy-driven personas like Solene.",
+      linkLabel: "Solene Empathy Map",
+      linkUrl: "https://www.figma.com/board/OIotBABwx5F9lFVYRi4AQ7/Solene-User-Persona?node-id=0-1&t=qawlYPamPKcDMuXZ-1",
+    },
+    {
+      chapter: "Ch. 03 · UI/UX Craft @ Sphere3Verse",
+      period: "Dec 2025 – Present",
+      title: "Client Websites, Design Systems & Brand Voice",
+      story:
+        "As Creative Intern at Sphere3Verse (Remote, UK), I led UI/UX for internal and client websites—taking the FST client website from wireframes and flows to high-fidelity Figma prototypes, building reusable UI systems, and designing X brand visuals while iterating my 2026 portfolio case study.",
+      linkLabel: "FST Client Figma",
+      linkUrl: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
+    },
   ],
 
-  // Certifications
+  // Detailed Journal UI/UX Case Studies (Opened via Modal without crowding Hero Grid)
+  journalCaseDetails: [
+    {
+      id: "story-sphere3verse",
+      badge: "Creative & UI/UX Internship · Dec 2025 – Mar 2026",
+      title: "Sphere3Verse — Creative & UI/UX Design Intern",
+      org: "Remote, United Kingdom · Figma & Notion",
+      metricHero: "FST + System",
+      summary:
+        "Led UI/UX design initiatives for internal and client-facing websites while crafting X (Twitter) brand visuals, scalable design systems, and the complete end-to-end FST client website experience.",
+      highlights: [
+        "Designed the major client website for FST from initial wireframing and user flows through high-fidelity Figma prototypes and final developer handoff",
+        "Built scalable design systems and reusable UI components to maintain visual and interaction consistency across multiple web projects",
+        "Collaborated closely with cross-functional teams in Notion to turn business objectives into conversion-oriented, responsive digital experiences",
+        "Designed and managed visual brand content for Sphere3Verse's X (Twitter) presence to drive audience alignment and community growth",
+      ],
+      stats: [
+        { k: "Client Build", v: "FST Website" },
+        { k: "Location", v: "Remote · UK" },
+        { k: "Toolkit", v: "Figma · Notion" },
+      ],
+      tags: ["Figma", "Notion", "Design Systems", "Wireframing", "Prototyping", "Brand Storytelling", "Responsive UI"],
+      link: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
+      linkLabel: "Open FST in Figma",
+    },
+    {
+      id: "story-portfolio-ux",
+      badge: "UI/UX Case Study · May 2026 – Present",
+      title: "Personal Portfolio — UI/UX Design Case Study",
+      org: "Figma · Grid Systems · Color Psychology",
+      metricHero: "Visual Story",
+      summary:
+        "Crafted a personal portfolio system around clean grid discipline, accessible typography, interactive component prototypes, and intentional color psychology across desktop and mobile.",
+      highlights: [
+        "Built modular grid layouts and accessible type hierarchy focused on scannable visual storytelling",
+        "Prototyped interactive components and navigation flows in Figma with cross-device visual cohesion",
+      ],
+      stats: [
+        { k: "Tool", v: "Figma" },
+        { k: "Focus", v: "Color + Grid" },
+        { k: "Status", v: "Iterating" },
+      ],
+      tags: ["Figma", "Information Architecture", "Color Psychology", "Responsive Design", "Prototyping"],
+      link: "https://www.figma.com/design/i8nTUJ8OYRVRgglo8ExpIJ/Untitled?node-id=0-1&t=3eLQT1UIBk49ST8w-1",
+      linkLabel: "Open Portfolio Figma",
+    },
+    {
+      id: "story-empathy",
+      badge: "UX Research · Feb 2026",
+      title: "Personality & Empathy Mapping — Solene Persona",
+      org: "FigJam · User Interviews & Journey Maps",
+      metricHero: "Empathy First",
+      summary:
+        "Conducted qualitative interviews and observation to uncover user behaviors, motivations, and friction points—synthesizing personas, empathy maps, and journey maps in FigJam.",
+      highlights: [
+        "Mapped user emotions, motivations, and pain points into an actionable Solene persona & journey map",
+        "Identified inclusive, user-centered design opportunities grounded in emotional resonance",
+      ],
+      stats: [
+        { k: "Board", v: "FigJam" },
+        { k: "Method", v: "Interviews" },
+        { k: "Focus", v: "Inclusivity" },
+      ],
+      tags: ["User Research", "Empathy Mapping", "Personas", "User Journey Maps", "Figma"],
+      link: "https://www.figma.com/board/OIotBABwx5F9lFVYRi4AQ7/Solene-User-Persona?node-id=0-1&t=qawlYPamPKcDMuXZ-1",
+      linkLabel: "Open Solene FigJam",
+    },
+  ],
+
+  // Sphere3Verse FST Spotlight + Creation Storyline (Journal Page 02)
+  designSpotlight: {
+    badge: "FEATURED UI/UX INTERNSHIP · REMOTE, UK",
+    title: "Sphere3Verse × FST Client Website",
+    period: "Dec 2025 – Mar 2026 · Tools: Figma & Notion",
+    summary:
+      "How I took FST from business brief to interactive Figma handoff while building reusable UI components & Sphere3Verse brand visuals:",
+    steps: [
+      { n: "01", title: "Brief & Strategy", desc: "Turned client goals in Notion into user journeys & brand messaging." },
+      { n: "02", title: "Wireframes & Flow", desc: "Mapped intuitive navigation & responsive layout structure." },
+      { n: "03", title: "Design System", desc: "Built scalable Figma components for consistent web delivery." },
+      { n: "04", title: "High-Fi & Handoff", desc: "Prototyped conversion-ready UI & delivered final dev specs." },
+    ],
+    figmaUrl: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
+    modalId: "story-sphere3verse",
+  },
+
+  // Direct UI/UX & Engineering Artifact Links (Journal Page 02)
+  journalLinks: [
+    {
+      badge: "FIGMA DESIGN",
+      title: "FST Client Website — End-to-End UI/UX",
+      meta: "Sphere3Verse (UK) · Wireframes, UI system & high-fi prototype",
+      url: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
+      modalId: "story-sphere3verse",
+    },
+    {
+      badge: "FIGMA CASE STUDY",
+      title: "Personal Portfolio — UI/UX Exploration",
+      meta: "May 2026 – Present · Clean grid, typography & interactive flows",
+      url: "https://www.figma.com/design/i8nTUJ8OYRVRgglo8ExpIJ/Untitled?node-id=0-1&t=3eLQT1UIBk49ST8w-1",
+      modalId: "story-portfolio-ux",
+    },
+    {
+      badge: "FIGJAM BOARD",
+      title: "Personality & Empathy Mapping (Solene)",
+      meta: "Feb 2026 · User interviews, empathy map & emotional journey",
+      url: "https://www.figma.com/board/OIotBABwx5F9lFVYRi4AQ7/Solene-User-Persona?node-id=0-1&t=qawlYPamPKcDMuXZ-1",
+      modalId: "story-empathy",
+    },
+    {
+      badge: "GITHUB REPO",
+      title: "Programming Pathshala — Responsive UI & MERN App",
+      meta: "Jul – Aug 2024 · Accessible React UI components & layout flow",
+      url: "https://github.com/plakshaa/Website-MERN",
+      modalId: "exp-internship",
+    },
+    {
+      badge: "FIGMA PROFILE",
+      title: "More UI/UX Explorations (@designershefi)",
+      meta: "Full Figma creator workspace & visual storytelling snapshots",
+      url: "https://www.figma.com/@designershefi",
+    },
+  ],
+
+  // Path / Timeline Table (Pranav style + Intern & UI/UX Links)
+  path: [
+    {
+      role: "Creative Intern (UI/UX & Brand)",
+      org: "Sphere3Verse · Remote, UK",
+      period: "Dec 2025 – Mar 2026",
+      highlight: "FST client UI/UX, Figma design systems & X visuals",
+      link: "https://www.figma.com/design/JjnHgUBo9UN2GKXorNjLpj/FST-Design?node-id=0-1&t=eGYPUeyDUCvlyb3T-1",
+      linkLabel: "FST Figma",
+      modalId: "story-sphere3verse",
+    },
+    {
+      role: "Intern (UI & Full Stack MERN)",
+      org: "Programming Pathshala · Noida",
+      period: "Jul – Aug 2024",
+      highlight: "Intuitive UI flow, React components & Node/MongoDB",
+      link: "https://github.com/plakshaa/Website-MERN",
+      linkLabel: "GitHub Repo",
+      modalId: "exp-internship",
+    },
+    {
+      role: "Founder & CEO (Product & UX)",
+      org: "NAT (Tech Nonprofit)",
+      period: "Jul 2023 – Present",
+      highlight: "+30% project success · personas & Figma MVP",
+      modalId: "exp-nat",
+    },
+    {
+      role: "Secretary & Public Rep / Treasurer",
+      org: "IEEE SB MIET · Jammu",
+      period: "Jan 2023 – Dec 2024",
+      highlight: "-65% conflicts · +35% efficiency · +40% engagement",
+      modalId: "exp-ieee-sec",
+    },
+    {
+      role: "SheFi Scholar (S13) & Dev3Pack",
+      org: "Ethereum Ecosystem",
+      period: "Feb 2025 – Present",
+      highlight: "Web3 · DeFi · Smart contracts & workshops",
+    },
+    {
+      role: "B.Tech CSE (AI/ML Specialization)",
+      org: "MIET Jammu",
+      period: "Nov 2022 – Present",
+      highlight: "8.2 CGPA · Published IEEE Xplore AI Paper",
+    },
+    {
+      role: "Senior Secondary & Class 10 Distinction",
+      org: "Wazir Janki Nath HSS",
+      period: "Apr 2018 – Apr 2021",
+      highlight: "95.8% (12th) · 92.8% (10th)",
+    },
+  ],
+
+  // Certifications (UI/UX Design, Brand & Technical Credentials)
   certifications: [
-    { title: "SheFi Scholar — Season 13", issuer: "SheFi Web3 & DeFi Fellowship", tag: "Web3 · DeFi · DAOs" },
-    { title: "Google Data Analytics Professional Certificate", issuer: "Google", tag: "SQL · R · Data Cleaning · Spreadsheets" },
-    { title: "Tableau Business Intelligence Analyst", issuer: "Tableau", tag: "BI Dashboards · KPIs · Visual Storytelling" },
+    {
+      title: "GenAI For UX Designers",
+      issuer: "Coursera",
+      tag: "UX Strategy · Generative AI Workflows",
+      url: "https://coursera.org/share/f82f83a27a0fab7589b20f96311c764d",
+    },
+    {
+      title: "User Interface Design: Principles, Prototyping, Practices",
+      issuer: "Coursera",
+      tag: "UI Principles · Interactive Prototyping",
+      url: "https://coursera.org/share/16e422738000600c9e31f033770ccfb8",
+    },
+    {
+      title: "UI Design using Figma: Create a Weather App Interface",
+      issuer: "Coursera",
+      tag: "Figma · Mobile Interface Systems",
+      url: "https://coursera.org/share/f3014431edb35f3721c386b6e3abbda9",
+    },
+    {
+      title: "UI/UX Design with Sketch: Travel Booking App",
+      issuer: "Coursera",
+      tag: "Sketch · User Flows & Wireframes",
+      url: "https://coursera.org/share/e3d5e8f91fdd4dceeeb9c0fafbd574ff",
+    },
+    {
+      title: "Master The Art of Digital Marketing with Canva",
+      issuer: "Coursera",
+      tag: "Canva · Visual Brand Storytelling",
+      url: "https://coursera.org/share/4ec3d64fa2a56b9c711edd253ba7cf54",
+    },
+    { title: "SheFi Scholar — Season 13", issuer: "SheFi Fellowship", tag: "Web3 · DeFi · DAOs" },
     { title: "IEEE Xplore Research Publication", issuer: "IEEE", tag: "AI in Educational Accessibility" },
+    { title: "Google Data Analytics & Tableau BI Analyst", issuer: "Google & Tableau", tag: "SQL · KPIs · Visual Storytelling" },
   ],
 
   // Curated Master Skill Matrix
