@@ -14,7 +14,7 @@ window.PORTFOLIO_DATA = {
   shortName: "Plaksha",
   monogram: "PS",
   roleLine: "CS (AI/ML) Engineer · UI/UX @ Sphere3Verse · Founder, NAT ('23–'24)",
-  location: "Jammu, India",
+  location: "India",
   email: "learnwithplaksha@gmail.com",
   github: "https://github.com/plakshaa",
   linkedin: "https://www.linkedin.com/in/plaksha",
@@ -216,7 +216,7 @@ window.PORTFOLIO_DATA = {
       id: "exp-ieee-sec",
       badge: "Leadership · Jan 2023 – Dec 2024",
       title: "Secretary (2024) & Public Rep / Treasurer (2023) — IEEE SB MIET",
-      org: "IEEE Student Branch, Jammu",
+      org: "IEEE Student Branch, India",
       metricHero: "-65% Conflicts",
       summary:
         "Progression from Public Representative & Treasurer to Secretary—cutting scheduling conflicts by 65%, improving meeting efficiency by 35%, boosting decision speed by 50%, lifting community engagement by 40%, lifting completion by 50%, and reducing financial discrepancies by 15%.",
@@ -277,7 +277,7 @@ window.PORTFOLIO_DATA = {
       period: "2022 – Aug 2024",
       title: "Engineering Roots to Human-Centered UI",
       story:
-        "Began in B.Tech CSE (AI/ML, 8.2 CGPA) at MIET Jammu. During my Jul–Aug 2024 internship at Programming Pathshala (Noida), I turned user needs into structured React components, refined layout coherence, and shipped a responsive MERN app on GitHub.",
+        "Began in B.Tech CSE (AI/ML, 8.2 CGPA) at MIET India. During my Jul–Aug 2024 internship at Programming Pathshala (Noida), I turned user needs into structured React components, refined layout coherence, and shipped a responsive MERN app on GitHub.",
       linkLabel: "Website-MERN Repo",
       linkUrl: "https://github.com/plakshaa/Website-MERN",
     },
@@ -431,7 +431,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       role: "Secretary & Public Rep / Treasurer",
-      org: "IEEE SB MIET · Jammu",
+      org: "IEEE SB MIET · India",
       period: "Jan 2023 – Dec 2024",
       highlight: "-65% conflicts · +35% efficiency · +40% engagement",
       modalId: "exp-ieee-sec",
@@ -444,7 +444,7 @@ window.PORTFOLIO_DATA = {
     },
     {
       role: "B.Tech CSE (AI/ML Specialization)",
-      org: "MIET Jammu",
+      org: "MIET · India",
       period: "Nov 2022 – Present",
       highlight: "8.2 CGPA · Published IEEE Xplore AI Paper",
     },

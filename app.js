@@ -16,7 +16,7 @@
       const d = new Date();
       timeStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
-    const txt = `Jammu · ${timeStr}`;
+    const txt = `India · ${timeStr}`;
     const eClock = document.getElementById("entryClock");
     const nClock = document.getElementById("navClock");
     if (eClock) eClock.textContent = txt;
